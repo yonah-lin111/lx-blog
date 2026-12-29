@@ -1,44 +1,34 @@
 ---
+import { LX_GRID, LX_SLOT_TOKEN_MAP, type LxPixelSlot } from '../../config/lxMatrix';
+
 // LX 像素字标：沿用 lx-tui 的 20×14 像素造型，字符即调色板槽位。
 interface Props {
   label?: string;
+  pixelSize?: number;
 }
 
-const { label = 'LX pixel mark' } = Astro.props;
+const { label = 'LX pixel mark', pixelSize } = Astro.props;
 
-const icon = [
-  '.kkk...kkkkk....kkkk',
-  'kppbk..kccck...kpppk',
-  'kppbk..kbbbk...kppnk',
-  'kppbk..kbbbk..kppnnk',
-  'kppbk..kkbbbbkppnnk.',
-  'kppbk...kbbbkppnnk..',
-  'kppbk....kbkppnnk...',
-  'kppbk....kbkppnk....',
-  'kppbk....kppnnknpk..',
-  'kppbk...kppnnknnpk..',
-  'kppbk..kppnnknnnnpk.',
-  'kppbkppkpppnkk.knnnk',
-  'kbbbbbkpnnkk...knnnk',
-  'kkkkkkkkkkk.....kkkk',
-];
-
-const palette: Record<string, string> = {
-  k: 'var(--lx-ink)',
-  p: 'var(--lx-pink)',
-  n: 'var(--lx-pink-deep)',
-  b: 'var(--lx-sky)',
-  c: 'var(--lx-cyan)',
-  w: 'var(--lx-white)',
-};
+function getSlotColor(ch: string): string | undefined {
+  if (ch === '.') return undefined;
+  const slot = ch as Exclude<LxPixelSlot, '.'>;
+  const entry = LX_SLOT_TOKEN_MAP[slot];
+  return entry ? `var(${entry.cssVar})` : undefined;
+}
 ---
 
-<div class="lx-mark" role="img" aria-label={label}>
-  {icon.map((row) => (
+<div
+  class="lx-mark"
+  role="img"
+  aria-label={label}
+  style={pixelSize ? `--pixel-size: ${pixelSize}px` : undefined}
+>
+  {LX_GRID.map((row) => (
     <div class="lx-mark-row">
-      {row.split('').map((ch) => (
-        <span class="lx-pixel" style={palette[ch] ? `--pixel-color: ${palette[ch]}` : undefined} />
-      ))}
+      {row.split('').map((ch) => {
+        const color = getSlotColor(ch);
+        return <span class="lx-pixel" style={color ? `--pixel-color: ${color}` : undefined} />;
+      })}
     </div>
   ))}
 </div>
