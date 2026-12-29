@@ -16,9 +16,9 @@ const showcase = getThemeShowcase(locale);
       <h1>{showcase.hero.headline}</h1>
       <p>{showcase.hero.subline}</p>
       <ul>
-        {showcase.posts.map((post) => (
+        {showcase.highlights.items.map((item) => (
           <li>
-            <strong>{post.code}</strong> — {post.title} ({post.date})
+            <strong>{item.code}</strong> — {item.title}
           </li>
         ))}
       </ul>

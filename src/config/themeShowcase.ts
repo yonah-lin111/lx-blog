@@ -1,29 +1,51 @@
 import type { Locale } from './i18n';
 
-export type ShowcaseCategory = 'all' | 'architecture' | 'graphics' | 'notes';
+export type AccentSlot = 'pink' | 'cyan' | 'sky';
 
-export interface ShowcasePost {
+export interface IntroPillar {
+  code: string;
+  title: string;
+  description: string;
+  accent: AccentSlot;
+  glyph: readonly string[];
+}
+
+export interface FeaturedNote {
   id: string;
   code: string;
-  date: string;
-  readTime: string;
-  category: Exclude<ShowcaseCategory, 'all'>;
+  tag: string;
   title: string;
-  excerpt: string;
-  tags: readonly string[];
-  accentSlot: 'pink' | 'cyan' | 'sky';
+  summary: string;
+  accent: AccentSlot;
 }
 
 export interface ThemeShowcaseBundle {
+  pages: readonly [
+    { index: '01'; label: string },
+    { index: '02'; label: string },
+    { index: '03'; label: string },
+  ];
   hero: {
     eyebrow: string;
     headline: string;
     subline: string;
-    statusLabel: string;
+    scrollCue: string;
+  };
+  about: {
+    eyebrow: string;
+    title: string;
+    lead: string;
+    pillars: readonly IntroPillar[];
     metrics: readonly { label: string; value: string }[];
   };
-  categories: Record<ShowcaseCategory, string>;
-  posts: readonly ShowcasePost[];
+  highlights: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    items: readonly FeaturedNote[];
+    statusLabel: string;
+    backToTop: string;
+  };
   themeUi: {
     crystalMatrix: {
       modeMonolith: string;
@@ -37,201 +59,175 @@ export interface ThemeShowcaseBundle {
 
 const showcaseByLocale: Record<Locale, ThemeShowcaseBundle> = {
   en: {
+    pages: [
+      { index: '01', label: 'MONOLITH' },
+      { index: '02', label: 'ABOUT' },
+      { index: '03', label: 'SIGNALS' },
+    ],
     hero: {
-      eyebrow: 'LX / CRYSTAL MATRIX',
-      headline: 'Pixels with optical depth, built static-first.',
+      eyebrow: 'LX // PERSONAL BLOG',
+      headline: 'Pixel clarity meets refractive 3D glass.',
       subline:
-        'Engineering notes on Astro island architecture, 3D physical glass voxels, and tactile browser optics. Zero SPA bloat.',
-      statusLabel: 'STATIC BUILD / ISLANDS READY',
+        'A static-first engineering notebook on Astro islands, shaders, and terminal-inspired craft.',
+      scrollCue: 'SCROLL TO NEXT BLOCK',
+    },
+    about: {
+      eyebrow: '02 // PIXEL MOSAIC PROFILE',
+      title: 'Small footprint. High visual precision.',
+      lead: 'lx-blog is a quiet corner for software architecture, graphics experiments, and distilled engineering logs—written in Git, compiled by Astro, and rendered without SPA bloat.',
+      pillars: [
+        {
+          code: 'P01',
+          title: 'Static First',
+          description: 'Pages compile to crisp HTML; React mounts strictly as isolated interactive islands.',
+          accent: 'cyan',
+          glyph: ['111', '101', '111'],
+        },
+        {
+          code: 'P02',
+          title: 'Pixel Optics',
+          description: '20x14 LX terminal pixel geometry extruded into physical refractive glass blocks.',
+          accent: 'pink',
+          glyph: ['101', '010', '101'],
+        },
+        {
+          code: 'P03',
+          title: 'Open Notes',
+          description: 'Markdown logs versioned in Git with GitHub Discussions powering reader dialogue.',
+          accent: 'sky',
+          glyph: ['110', '011', '101'],
+        },
+      ],
       metrics: [
         { label: 'MATRIX', value: '20x14' },
-        { label: 'RUNTIME', value: 'ISLAND' },
-        { label: 'POSTS', value: '06 LOGS' },
+        { label: 'VOXELS', value: '212' },
+        { label: 'ENGINE', value: 'ASTRO' },
+        { label: 'LOCALE', value: 'EN / ZH' },
       ],
     },
-    categories: {
-      all: 'ALL',
-      architecture: 'ARCHITECTURE',
-      graphics: 'GRAPHICS',
-      notes: 'NOTES',
+    highlights: {
+      eyebrow: '03 // SELECTED SIGNALS',
+      title: 'What lives inside this notebook.',
+      subtitle: 'Three core tracks explored across upcoming logs and interactive demos.',
+      items: [
+        {
+          id: 'voxel-optics',
+          code: '001',
+          tag: 'GRAPHICS',
+          title: '3D Glass Voxels in One Draw Call',
+          summary: 'Extruding the 20x14 LX mark into 212 refractive InstancedMesh blocks with live physics modes.',
+          accent: 'pink',
+        },
+        {
+          id: 'island-architecture',
+          code: '002',
+          tag: 'ARCHITECTURE',
+          title: 'Zero-Pollution Astro Islands',
+          summary: 'Keeping heavy WebGL runtimes strictly scoped to interactive stages while reading pages stay pure HTML.',
+          accent: 'cyan',
+        },
+        {
+          id: 'pixel-systems',
+          code: '003',
+          tag: 'DESIGN',
+          title: 'Modular Pixel-Block Interfaces',
+          summary: 'Combining hard-edged pixel grids, dark translucent glass, and reduced-motion accessibility.',
+          accent: 'sky',
+        },
+      ],
+      statusLabel: 'LX-BLOG // STATIC BUILD READY',
+      backToTop: 'RETURN TO 01 MONOLITH',
     },
-    posts: [
-      {
-        id: 'instanced-glass-voxels',
-        code: '001',
-        date: '2026-12-28',
-        readTime: '8 MIN',
-        category: 'graphics',
-        title: 'Single-Draw-Call Physical Glass Voxels With Three.InstancedMesh',
-        excerpt:
-          'Extruding the 20x14 LX terminal pixel mark into 212 refractive voxels with zero-gravity shatter and wave phase transitions.',
-        tags: ['threejs', 'instanced-mesh', 'fresnel'],
-        accentSlot: 'pink',
-      },
-      {
-        id: 'astro-island-boundaries',
-        code: '002',
-        date: '2026-12-24',
-        readTime: '5 MIN',
-        category: 'architecture',
-        title: 'Strict Island Boundaries: Zero-Chunk Pollution in Astro',
-        excerpt:
-          'Keeping Three.js isolated to homepage interactive islands while static reading pages ship pure HTML and zero runtime overhead.',
-        tags: ['astro', 'islands', 'vite'],
-        accentSlot: 'cyan',
-      },
-      {
-        id: 'fresnel-bento-cards',
-        code: '003',
-        date: '2026-12-19',
-        readTime: '6 MIN',
-        category: 'graphics',
-        title: 'Cursor-Tracked Fresnel Glass Sweep Over Spatial Bento Grids',
-        excerpt:
-          'Pairing spring-driven 3D tilt transforms, translucent frosted backdrops, and 4px pixel corner brackets with pure CSS tokens.',
-        tags: ['optics', 'fresnel', 'motion'],
-        accentSlot: 'sky',
-      },
-      {
-        id: 'bayer-dither-glsl',
-        code: '004',
-        date: '2026-12-14',
-        readTime: '7 MIN',
-        category: 'graphics',
-        title: '8x8 Ordered Bayer Dithering Over FBM Fluid Fields',
-        excerpt:
-          'Mapping continuous multi-octave noise into crisp four-stop LX pink-cyan pixel bands at 60fps in WebGL2.',
-        tags: ['glsl', 'bayer', 'webgl2'],
-        accentSlot: 'pink',
-      },
-      {
-        id: 'pixel-chamfer-hud',
-        code: '005',
-        date: '2026-12-09',
-        readTime: '4 MIN',
-        category: 'architecture',
-        title: 'Designing Translucent Pixel HUDs With CSS Variables Only',
-        excerpt:
-          'Building layered translucent depth, pink-cyan rim lighting, and crisp keyboard focus rings without utility frameworks.',
-        tags: ['css', 'glass', 'hud'],
-        accentSlot: 'cyan',
-      },
-      {
-        id: 'reduced-motion-optics',
-        code: '006',
-        date: '2026-12-03',
-        readTime: '4 MIN',
-        category: 'notes',
-        title: 'Accessible Kinetic Interfaces: Reduced Motion & Static First-Frame',
-        excerpt:
-          'Why every WebGL canvas and spring rig needs a deterministic single-frame mode, CSS fallback, and GPU disposal.',
-        tags: ['a11y', 'reduced-motion', 'notes'],
-        accentSlot: 'sky',
-      },
-    ],
     themeUi: {
       crystalMatrix: {
         modeMonolith: 'MONOLITH',
         modeZeroG: 'ZERO-G',
         modeWave: 'WAVE',
-        clickHint: 'CLICK 3D MONOLITH OR PRESS SPACE TO TRANSFORM PHYSICS',
+        clickHint: 'CLICK 3D MONOLITH OR PRESS SPACE TO TRANSFORM',
         voxelCountLabel: 'VOXELS',
       },
     },
   },
   zh: {
+    pages: [
+      { index: '01', label: '体素碑' },
+      { index: '02', label: '简介' },
+      { index: '03', label: '导览' },
+    ],
     hero: {
-      eyebrow: 'LX / 玻璃体素矩阵',
-      headline: '具备光学深度的像素博客，坚持静态优先。',
+      eyebrow: 'LX // 个人技术博客',
+      headline: '像素秩序与 3D 折射玻璃的交汇。',
       subline:
-        '记录 Astro 交互岛架构、3D 物理玻璃体素与浏览器光学质感实验。零 SPA 冗余负担。',
-      statusLabel: '静态构建 / 交互岛就绪',
+        '坚持静态优先的个人工程日志，记录 Astro 交互岛架构、实时图形实验与终端美学探索。',
+      scrollCue: '向下滚动进入下一页',
+    },
+    about: {
+      eyebrow: '02 // 像素方块简介',
+      title: '轻量静态骨架，极致视觉精度。',
+      lead: 'lx-blog 是一个专注软件架构、图形渲染实验与精炼工程笔记的个人空间——内容沉淀在 Git，由 Astro 静态编译，拒绝臃肿的 SPA 运行时。',
+      pillars: [
+        {
+          code: 'P01',
+          title: '静态优先',
+          description: '页面构建为纯净静态 HTML，React 仅作为严格隔离的交互岛按需挂载。',
+          accent: 'cyan',
+          glyph: ['111', '101', '111'],
+        },
+        {
+          code: 'P02',
+          title: '像素光学',
+          description: '以 20×14 LX 终端像素字标为母本，立体化为 212 块物理折射玻璃体素。',
+          accent: 'pink',
+          glyph: ['101', '010', '101'],
+        },
+        {
+          code: 'P03',
+          title: '开放记录',
+          description: '文章以 Markdown 存入仓库，结合 GitHub Discussions 承载轻盈交流。',
+          accent: 'sky',
+          glyph: ['110', '011', '101'],
+        },
+      ],
       metrics: [
         { label: '像素矩阵', value: '20×14' },
-        { label: '运行架构', value: '交互岛' },
-        { label: '精选日志', value: '06 篇' },
+        { label: '玻璃体素', value: '212' },
+        { label: '构建引擎', value: 'ASTRO' },
+        { label: '双语支持', value: 'EN / 中文' },
       ],
     },
-    categories: {
-      all: '全部',
-      architecture: '架构',
-      graphics: '图形',
-      notes: '笔记',
+    highlights: {
+      eyebrow: '03 // 精选信号导览',
+      title: '这里主要记录什么。',
+      subtitle: '围绕图形光学、静态架构与像素界面展开的三条主线。',
+      items: [
+        {
+          id: 'voxel-optics',
+          code: '001',
+          tag: '图形',
+          title: '单次绘制的 3D 玻璃体素碑',
+          summary: '用 Three.InstancedMesh 将 20×14 LX 字标立体化为 212 块可交互物理体素。',
+          accent: 'pink',
+        },
+        {
+          id: 'island-architecture',
+          code: '002',
+          tag: '架构',
+          title: '零污染的 Astro 交互岛边界',
+          summary: '将 WebGL 严格隔离在首页视觉舞台内，让正文阅读页保持零冗余静态输出。',
+          accent: 'cyan',
+        },
+        {
+          id: 'pixel-systems',
+          code: '003',
+          tag: '设计',
+          title: '模块化像素方块界面体系',
+          summary: '融合硬朗像素方块、暗夜磨砂玻璃层次与完善的减弱动效无障碍支持。',
+          accent: 'sky',
+        },
+      ],
+      statusLabel: 'LX-BLOG // 静态构建就绪',
+      backToTop: '返回 01 3D 体素碑',
     },
-    posts: [
-      {
-        id: 'instanced-glass-voxels',
-        code: '001',
-        date: '2026-12-28',
-        readTime: '8 分钟',
-        category: 'graphics',
-        title: '基于 Three.InstancedMesh 的单次绘制玻璃体素碑',
-        excerpt:
-          '把 20×14 LX 终端像素字标立体化为 212 块折射玻璃体素，支持失重爆散与立体正弦潮汐变形。',
-        tags: ['threejs', 'instanced-mesh', 'fresnel'],
-        accentSlot: 'pink',
-      },
-      {
-        id: 'astro-island-boundaries',
-        code: '002',
-        date: '2026-12-24',
-        readTime: '5 分钟',
-        category: 'architecture',
-        title: '严格的交互岛边界：如何在 Astro 中做到零 Chunk 污染',
-        excerpt:
-          '将 Three.js 严格隔离在首页交互岛内，让普通阅读页保持纯静态 HTML 与零额外脚本开销。',
-        tags: ['astro', 'islands', 'vite'],
-        accentSlot: 'cyan',
-      },
-      {
-        id: 'fresnel-bento-cards',
-        code: '003',
-        date: '2026-12-19',
-        readTime: '6 分钟',
-        category: 'graphics',
-        title: '空间 Bento 网格上的光标追踪 Fresnel 玻璃扫光',
-        excerpt:
-          '用纯 CSS 令牌结合弹簧 3D 倾斜、磨砂背板与 4px 像素角标，塑造轻盈的玻璃折射层次。',
-        tags: ['optics', 'fresnel', 'motion'],
-        accentSlot: 'sky',
-      },
-      {
-        id: 'bayer-dither-glsl',
-        code: '004',
-        date: '2026-12-14',
-        readTime: '7 分钟',
-        category: 'graphics',
-        title: '在 FBM 流体场上叠加 8×8 有序 Bayer 像素抖动',
-        excerpt:
-          '使用 WebGL2 片元着色器将连续多频噪声实时量化为 LX 粉青四色阶像素带，兼顾 60fps 与复古秩序感。',
-        tags: ['glsl', 'bayer', 'webgl2'],
-        accentSlot: 'pink',
-      },
-      {
-        id: 'pixel-chamfer-hud',
-        code: '005',
-        date: '2026-12-09',
-        readTime: '4 分钟',
-        category: 'architecture',
-        title: '仅用 CSS 变量构建半透明像素 HUD 层次',
-        excerpt:
-          '不引入通用工具类框架，通过粉青边缘轮廓光、磨砂玻璃叠层与高对比焦点环保持秩序感。',
-        tags: ['css', 'glass', 'hud'],
-        accentSlot: 'cyan',
-      },
-      {
-        id: 'reduced-motion-optics',
-        code: '006',
-        date: '2026-12-03',
-        readTime: '4 分钟',
-        category: 'notes',
-        title: '高冲击力界面的无障碍底线：减弱动效与单帧静绘',
-        excerpt:
-          '为什么每个 WebGL 画布与弹簧交互都必须提供确定性的单帧静态回退、CSS 降级与 GPU 资源回收。',
-        tags: ['a11y', 'reduced-motion', 'notes'],
-        accentSlot: 'sky',
-      },
-    ],
     themeUi: {
       crystalMatrix: {
         modeMonolith: '完整体素碑',
