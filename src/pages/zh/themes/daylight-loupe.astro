@@ -1,0 +1,34 @@
+---
+import '../../../styles/themes/daylight-loupe.css';
+import ThemePreviewLayout from '../../../layouts/ThemePreviewLayout.astro';
+import DaylightLoupeIsland from '../../../components/themes/daylight-loupe/DaylightLoupeIsland';
+import { getThemeShowcase } from '../../../config/themeShowcase';
+
+const locale = 'zh' as const;
+const showcase = getThemeShowcase(locale);
+const meta = showcase.themes.find((item) => item.id === 'daylight-loupe');
+---
+
+<ThemePreviewLayout
+  locale={locale}
+  themeId="daylight-loupe"
+  currentPath="/themes/daylight-loupe/"
+  title={`${meta?.name ?? '日光光学棱镜台'} — lx 博客`}
+  description={meta?.summary ?? showcase.hero.subline}
+>
+  <DaylightLoupeIsland client:only="react" copy={showcase} />
+  <noscript>
+    <main class="loupe-noscript">
+      <p>{showcase.hero.eyebrow}</p>
+      <h1>{showcase.hero.headline}</h1>
+      <p>{showcase.hero.subline}</p>
+      <ul>
+        {showcase.posts.map((post) => (
+          <li>
+            <strong>{post.code} / {post.title}</strong> — {post.excerpt}
+          </li>
+        ))}
+      </ul>
+    </main>
+  </noscript>
+</ThemePreviewLayout>
