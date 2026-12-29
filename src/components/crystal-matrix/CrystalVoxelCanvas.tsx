@@ -18,6 +18,7 @@ export type VoxelPhysicsMode =
 export interface CrystalVoxelCanvasProps {
   mode: VoxelPhysicsMode;
   onToggleMode: () => void;
+  motionEnabled?: boolean;
   ariaLabel?: string;
 }
 
@@ -63,26 +64,28 @@ function getFallbackVoxelTransform(
 export default function CrystalVoxelCanvas({
   mode,
   onToggleMode,
+  motionEnabled = true,
   ariaLabel = 'Interactive 3D glass voxel LX mark',
 }: CrystalVoxelCanvasProps) {
   const mountRef = useRef<HTMLDivElement>(null);
   const modeRef = useRef<VoxelPhysicsMode>(mode);
-  const staticRenderRef = useRef<(() => void) | null>(null);
+  const motionEnabledRef = useRef<boolean>(motionEnabled);
+  const syncMotionRef = useRef<(() => void) | null>(null);
   const [webglFailed, setWebglFailed] = useState(false);
 
   modeRef.current = mode;
+  motionEnabledRef.current = motionEnabled;
 
   const fallbackCells = useMemo(() => getLxVoxelCells(), []);
 
   useEffect(() => {
-    staticRenderRef.current?.();
-  }, [mode]);
+    syncMotionRef.current?.();
+  }, [mode, motionEnabled]);
 
   useEffect(() => {
     const mount = mountRef.current;
     if (!mount) return;
 
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const cells = getLxVoxelCells();
 
     let renderer: THREE.WebGLRenderer;
@@ -93,8 +96,12 @@ export default function CrystalVoxelCanvas({
         powerPreference: 'high-performance',
       });
     } catch {
-      setWebglFailed(true);
-      return;
+      try {
+        renderer = new THREE.WebGLRenderer({ alpha: true });
+      } catch {
+        setWebglFailed(true);
+        return;
+      }
     }
 
     const initialWidth = Math.max(mount.clientWidth, 1);
@@ -133,19 +140,18 @@ export default function CrystalVoxelCanvas({
     scene.add(ambient, pinkLight, cyanLight, rimLight);
 
     const geometry = new THREE.BoxGeometry(0.84, 0.84, 0.84);
+    // Single-pass physical glass material: avoids multi-pass transmission FBO bugs on Windows ANGLE/D3D11
     const material = new THREE.MeshPhysicalMaterial({
       color: '#ffffff',
-      emissive: '#1e1634',
-      emissiveIntensity: 0.32,
-      roughness: 0.12,
-      metalness: 0.12,
-      transmission: 0.58,
-      thickness: 1.1,
-      ior: 1.48,
+      emissive: '#22183c',
+      emissiveIntensity: 0.38,
+      roughness: 0.1,
+      metalness: 0.2,
+      reflectivity: 1.0,
       transparent: true,
-      opacity: 0.92,
+      opacity: 0.88,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.08,
+      clearcoatRoughness: 0.06,
     });
 
     const mesh = new THREE.InstancedMesh(geometry, material, cells.length);
@@ -284,13 +290,14 @@ export default function CrystalVoxelCanvas({
       renderer.render(scene, camera);
     };
 
-    staticRenderRef.current = prefersReduced ? applyStaticSnapshot : null;
-
     let rafId = 0;
     let isDisposed = false;
 
     const animate = (now: number) => {
-      if (isDisposed || document.hidden) return;
+      if (isDisposed || document.hidden || !motionEnabledRef.current) {
+        rafId = 0;
+        return;
+      }
       const t = now * 0.0018;
       const activeMode = modeRef.current;
 
@@ -369,17 +376,32 @@ export default function CrystalVoxelCanvas({
       mesh.instanceMatrix.needsUpdate = true;
       renderer.render(scene, camera);
 
-      if (!prefersReduced) {
+      if (motionEnabledRef.current) {
+        rafId = requestAnimationFrame(animate);
+      } else {
+        rafId = 0;
+      }
+    };
+
+    const syncMotionLoop = () => {
+      if (isDisposed) return;
+      if (!motionEnabledRef.current) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+        applyStaticSnapshot();
+      } else if (!document.hidden && rafId === 0) {
         rafId = requestAnimationFrame(animate);
       }
     };
+
+    syncMotionRef.current = syncMotionLoop;
 
     const resizeObserver = new ResizeObserver((entries) => {
       const entry = entries[0];
       if (!entry) return;
       const { width, height } = entry.contentRect;
       syncCameraAndViewport(width, height);
-      if (prefersReduced || document.hidden) {
+      if (!motionEnabledRef.current || document.hidden) {
         renderer.render(scene, camera);
       }
     });
@@ -389,20 +411,20 @@ export default function CrystalVoxelCanvas({
       if (document.hidden) {
         cancelAnimationFrame(rafId);
         rafId = 0;
-      } else if (!prefersReduced && !isDisposed && rafId === 0) {
+      } else if (motionEnabledRef.current && !isDisposed && rafId === 0) {
         rafId = requestAnimationFrame(animate);
       }
     };
     document.addEventListener('visibilitychange', onVisibilityChange);
 
     applyStaticSnapshot();
-    if (!prefersReduced && !document.hidden) {
+    if (motionEnabledRef.current && !document.hidden) {
       rafId = requestAnimationFrame(animate);
     }
 
     return () => {
       isDisposed = true;
-      staticRenderRef.current = null;
+      syncMotionRef.current = null;
       cancelAnimationFrame(rafId);
       resizeObserver.disconnect();
       document.removeEventListener('visibilitychange', onVisibilityChange);

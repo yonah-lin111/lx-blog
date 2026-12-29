@@ -436,7 +436,17 @@ input {
   box-shadow: 2px 2px 0 rgba(255, 255, 255, 0.3);
 }
 
-/* Right-edge 3D Pixel-Block Pager Rail */
+.px-mode-btn--fx {
+  margin-left: 6px;
+  border-color: color-mix(in srgb, var(--cm-cyan) 48%, transparent);
+}
+
+.px-mode-btn--fx[aria-pressed='true'] {
+  background: rgba(124, 196, 250, 0.22);
+  color: var(--cm-cyan);
+  border-color: var(--cm-cyan);
+  box-shadow: none;
+}
 .px-pager-rail {
   position: fixed;
   right: 20px;
@@ -1664,15 +1674,12 @@ input {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .px-scroll-arrow,
-  .px-cube3d-spin {
-    animation: none;
-  }
+.px-viewport[data-motion='reduced'] .px-scroll-arrow,
+.px-viewport[data-motion='reduced'] .px-cube3d-spin {
+  animation: none;
+}
 
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0.01ms !important;
-  }
+.px-viewport[data-motion='reduced'],
+.px-viewport[data-motion='reduced'] * {
+  transition-duration: 0.01ms !important;
 }

@@ -148,6 +148,7 @@ function PixelGlyph({ glyph, accent }: { glyph: readonly string[]; accent: Accen
 export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) {
   const [activePage, setActivePage] = useState(0);
   const [activeMode, setActiveMode] = useState<VoxelPhysicsMode>('monolith');
+  const [motionEnabled, setMotionEnabled] = useState(true);
 
   const lockUntilRef = useRef(0);
   const touchStartYRef = useRef<number | null>(null);
@@ -245,7 +246,7 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
 
     const handleWheel = (e: WheelEvent) => {
       e.preventDefault();
-      const dir = normalizeWheelDirection(e.deltaY);
+      const dir = normalizeWheelDirection(e.deltaY, e.deltaMode);
       if (dir !== 0) stepPage(dir);
     };
 
@@ -307,8 +308,12 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
   };
 
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="px-viewport" data-active-page={activePage}>
+    <MotionConfig reducedMotion={motionEnabled ? 'never' : 'always'}>
+      <div
+        className="px-viewport"
+        data-active-page={activePage}
+        data-motion={motionEnabled ? 'full' : 'reduced'}
+      >
         {/* Global 3D spatial camera rig */}
         <motion.div
           className="px-3d-world"
@@ -355,6 +360,7 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
         >
           <CrystalVoxelCanvas
             mode={activeMode}
+            motionEnabled={motionEnabled}
             onToggleMode={cycleMode}
             ariaLabel={`${copy.hero.eyebrow} — ${copy.themeUi.crystalMatrix.clickHint}`}
           />
@@ -387,6 +393,14 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
                 {modeLabels[item]}
               </button>
             ))}
+            <button
+              type="button"
+              className="px-mode-btn px-mode-btn--fx"
+              aria-pressed={motionEnabled}
+              onClick={() => setMotionEnabled((prev) => !prev)}
+            >
+              {motionEnabled ? 'FX ON' : 'FX OFF'}
+            </button>
           </div>
         </header>
 

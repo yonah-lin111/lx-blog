@@ -5,13 +5,24 @@ export const SWIPE_MIN_DELTA = 42;
 
 export type PageDirection = -1 | 0 | 1;
 
-/** Converts a wheel deltaY into a discrete single-page direction. */
+/**
+ * Converts a WheelEvent deltaY into a discrete single-page direction.
+ * Normalizes DOM_DELTA_LINE (1, common on Windows mice/Firefox) and
+ * DOM_DELTA_PAGE (2) into pixel-equivalent units so ±3 line ticks aren't dropped.
+ */
 export function normalizeWheelDirection(
   deltaY: number,
+  deltaMode = 0,
   threshold = WHEEL_MIN_DELTA,
 ): PageDirection {
-  if (Math.abs(deltaY) < threshold) return 0;
-  return deltaY > 0 ? 1 : -1;
+  let scaled = deltaY;
+  if (deltaMode === 1) {
+    scaled = deltaY * 40;
+  } else if (deltaMode === 2) {
+    scaled = deltaY * 800;
+  }
+  if (Math.abs(scaled) < threshold) return 0;
+  return scaled > 0 ? 1 : -1;
 }
 
 /** Converts vertical touch drag (startY - endY) into a discrete page direction. */

@@ -15,6 +15,13 @@ describe('Full-viewport single-wheel snap pager logic', () => {
     expect(normalizeWheelDirection(-40)).toBe(-1);
   });
 
+  it('normalizes Windows DOM_DELTA_LINE (1) and DOM_DELTA_PAGE (2) wheel ticks', () => {
+    expect(normalizeWheelDirection(3, 1)).toBe(1);
+    expect(normalizeWheelDirection(-3, 1)).toBe(-1);
+    expect(normalizeWheelDirection(1, 2)).toBe(1);
+    expect(normalizeWheelDirection(-1, 2)).toBe(-1);
+  });
+
   it('resolves vertical touch swipes cleanly', () => {
     expect(resolveSwipeDirection(300, 280)).toBe(0);
     expect(resolveSwipeDirection(300, 220)).toBe(1);
