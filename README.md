@@ -4,7 +4,17 @@
 
 ## 当前状态
 
-已初始化 Astro 项目与一个 LX 像素主题首页，可通过 `npm run dev` 本地预览；文章详情、标签页与评论区待接入。
+已初始化 Astro 项目与一个 LX 像素主题首页，包管理使用 pnpm，可通过 `pnpm dev` 本地预览；文章详情、标签页与评论区待接入。
+
+## 本地运行
+
+```bash
+pnpm install
+pnpm dev      # 本地开发 http://localhost:4321/
+pnpm build    # 构建到 dist/
+pnpm preview  # 预览构建结果
+pnpm check    # Astro / TypeScript 类型检查
+```
 
 ## 技术栈（计划）
 

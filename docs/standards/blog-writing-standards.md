@@ -4,7 +4,7 @@
 
 ## TypeScript 与 Astro
 
-- 全部 TypeScript / Astro 文件通过 `npm run check`（`astro check`），不允许类型错误进入仓库。
+- 全部 TypeScript / Astro 文件通过 `pnpm check`（`astro check`），不允许类型错误进入仓库。
 - 启用严格模式；禁止省略必要的类型注解来表达公共契约。
 - 公共导出用 JSDoc 说明职责与约束；内部逻辑使用简体中文单行注释，保持简洁。
 - 命名：组件文件 `PascalCase.astro` / `PascalCase.tsx`；工具模块 `camelCase.ts`；样式与令牌 `kebab-case.css`；文章 slug 使用小写 `kebab-case`。
@@ -39,11 +39,11 @@
 - 修改后按影响范围执行：
 
   ```bash
-  npm run check
-  npm run lint
-  npm run build
+  pnpm check
+  pnpm lint
+  pnpm build
   ```
 
-- 修改内容后至少运行 `npm run check` 与 `npm run build`；只改样式时至少确认构建通过。
+- 修改内容后至少运行 `pnpm check` 与 `pnpm build`；只改样式时至少确认构建通过。
 - Giscus 的登录、发评论与 intersection 行为无法在本地完全验证：`localhost` 不能完成 GitHub OAuth，正式验证需在部署后的 HTTPS 域名进行。
-- 交互与外观改动由用户在 `npm run dev` 或部署预览中自行确认，Agent 无法替代肉眼检查。
+- 交互与外观改动由用户在 `pnpm dev` 或部署预览中自行确认，Agent 无法替代肉眼检查。

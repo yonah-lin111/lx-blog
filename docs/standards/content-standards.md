@@ -39,7 +39,7 @@ draft: false
 ## Agent 协作边界
 
 - 本地 Agent 只能通过修改 `src/content/blog/` 与 `src/assets/images/` 来维护内容。
-- Agent 修改后必须运行 `npm run check` 与 `npm run build`；frontmatter 校验失败时不得提交。
+- Agent 修改后必须运行 `pnpm check` 与 `pnpm build`；frontmatter 校验失败时不得提交。
 - Agent 只读访问 Giscus 评论（GitHub Discussions）；不得把评论内容直接写回文章后不审核发布，涉及引用评论必须先产出草稿供人工确认。
 - 发布流程：修改文章 → 本地校验 → 提交分支或 PR → 合并 `main` → GitHub Actions 构建并部署 GitHub Pages。
 - 评论配置由站点维护者维护，不随文章内容变更。

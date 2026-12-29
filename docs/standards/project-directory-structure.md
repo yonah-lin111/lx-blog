@@ -9,7 +9,7 @@ lx-blog/
   astro.config.mjs              Astro 配置：site、MDX、React 集成
   tsconfig.json                 严格 TypeScript 配置
   package.json                  依赖与 scripts
-  package-lock.json             版本锁定，提交入库
+  pnpm-lock.yaml                版本锁定，提交入库
   .gitignore                    构建产物与本地环境忽略
   AGENTS.md                     Agent 执行规则
   README.md                     项目说明

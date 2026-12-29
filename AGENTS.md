@@ -16,7 +16,7 @@
 - 评论区使用 `@giscus/react`，只能在浏览器侧挂载（`client:only="react"`）；Giscus 数据存 GitHub Discussions，不写入仓库文件，禁止用 agent 修改讨论正文或绕过人工审核自动公开发布。
 - 项目主题为 **LX 像素风格**：颜色、字体、间距只从 `src/styles/tokens.css` 与 `docs/standards/design-system.md` 取用，禁止在组件里写死色值或引入其他主题。
 - 文案与内容语言跟随用户输入语言；代码标识符、配置键、目录名使用英文稳定值；仓库文档使用简体中文。
-- 修改内容后至少运行：`npm run check` 与 `npm run build`；只针对受影响页面或字段做手工核对。
+- 修改内容后至少运行：`pnpm check` 与 `pnpm build`；只针对受影响页面或字段做手工核对。
 - 不把草稿当成秘密：公开仓库中的 `draft: true` 文件仍可被直接读取，敏感信息不得放进公开仓库。
 - 以上文档是项目规范的唯一来源；若与上级指令冲突，以上级指令为准。
 
@@ -25,4 +25,4 @@
 - 地址形态：GitHub 用户站 `https://<username>.github.io`，`astro.config.mjs` 的 `site` 指向该地址，`base` 保持 `/`。
 - 部署：`main` 分支 push 触发 GitHub Actions，构建产物发布到 GitHub Pages；不依赖 Pages 的服务端功能。
 - 评论：Giscus 使用 `mapping="pathname"`、`strict="1"`；文章文件路径与 slug 视为稳定契约，改 slug 前必须迁移或确认旧讨论可弃用。
-- 文章 frontmatter 必须通过 `src/content.config.ts` 的 Zod schema 校验，禁止在未通过 `npm run check` 的情况下合并。
+- 文章 frontmatter 必须通过 `src/content.config.ts` 的 Zod schema 校验，禁止在未通过 `pnpm check` 的情况下合并。
