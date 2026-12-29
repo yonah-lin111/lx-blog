@@ -8,6 +8,11 @@ export const htmlLang: Record<Locale, string> = {
   zh: 'zh-CN',
 };
 
+export const languageNames: Record<Locale, string> = {
+  en: 'EN',
+  zh: '中文',
+};
+
 export interface SiteCopy {
   siteName: string;
   description: string;
@@ -87,7 +92,16 @@ export function getCopy(locale: Locale): SiteCopy {
 
 /** 按 Astro i18n 约定生成站内路径：默认英语无前缀，其它语言带前缀。 */
 export function localePath(locale: Locale, path = '/'): string {
-  const normalized = path.startsWith('/') ? path : `/${path}`;
+  let normalized = path.startsWith('/') ? path : `/${path}`;
+  for (const item of locales) {
+    if (item === defaultLocale) continue;
+    const prefix = `/${item}`;
+    if (normalized === prefix || normalized === `${prefix}/`) {
+      normalized = '/';
+    } else if (normalized.startsWith(`${prefix}/`)) {
+      normalized = normalized.slice(prefix.length);
+    }
+  }
   if (locale === defaultLocale) {
     return normalized;
   }
