@@ -5,6 +5,7 @@ import '../styles/global.css';
 import {
   getCopy,
   htmlLang,
+  languageNames,
   localePath,
   locales,
   type Locale,
@@ -12,11 +13,20 @@ import {
 
 interface Props {
   locale: Locale;
+  title?: string;
+  description?: string;
+  currentPath?: string;
 }
 
-const { locale } = Astro.props;
+const {
+  locale,
+  title,
+  description,
+  currentPath = '/',
+} = Astro.props;
 const copy = getCopy(locale);
-const languageNames: Record<Locale, string> = { en: 'EN', zh: '中文' };
+const pageTitle = title ?? copy.siteName;
+const pageDescription = description ?? copy.description;
 ---
 
 <!doctype html>
@@ -24,9 +34,9 @@ const languageNames: Record<Locale, string> = { en: 'EN', zh: '中文' };
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content={copy.description} />
+    <meta name="description" content={pageDescription} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>{copy.siteName}</title>
+    <title>{pageTitle}</title>
   </head>
   <body>
     <div class="site-shell">
@@ -42,7 +52,7 @@ const languageNames: Record<Locale, string> = { en: 'EN', zh: '中文' };
           <nav class="language-switch" aria-label={copy.languageLabel}>
             {locales.map((item) => (
               <a
-                href={localePath(item)}
+                href={localePath(item, currentPath)}
                 hreflang={item}
                 aria-current={item === locale ? 'page' : undefined}
               >
@@ -55,32 +65,7 @@ const languageNames: Record<Locale, string> = { en: 'EN', zh: '中文' };
       </header>
 
       <main class="site-main">
-        <section class="panel" aria-labelledby="first-post-title">
-          <div class="panel-head">
-            <span class="panel-label">{copy.postLabel}</span>
-            <span class="panel-date">{copy.postDate}</span>
-          </div>
-          <h2 id="first-post-title">{copy.postTitle}</h2>
-          <p>{copy.postBody}</p>
-          <ul class="tag-list" aria-label={copy.tagsLabel}>
-            <li>astro</li>
-            <li>github-pages</li>
-            <li>lx</li>
-          </ul>
-        </section>
-
-        <section class="panel panel-muted" aria-labelledby="stack-title">
-          <div class="panel-head">
-            <span class="panel-label">{copy.stackLabel}</span>
-            <span class="panel-date">{copy.stackVersion}</span>
-          </div>
-          <h2 id="stack-title">{copy.stackTitle}</h2>
-          <ul class="plain-list">
-            {copy.stackItems.map((item) => (
-              <li>{item}</li>
-            ))}
-          </ul>
-        </section>
+        <slot />
       </main>
 
       <footer class="site-footer">

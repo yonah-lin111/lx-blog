@@ -1,6 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import LegacyHomePanels from '../components/lx/LegacyHomePanels.astro';
 import { defaultLocale } from '../config/i18n';
 ---
 
-<BaseLayout locale={defaultLocale} />
+<BaseLayout locale={defaultLocale}>
+  <LegacyHomePanels locale={defaultLocale} />
+</BaseLayout>
