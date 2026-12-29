@@ -39,12 +39,16 @@ interface PixelBlockTileProps {
   children: ReactNode;
 }
 
+/** True 3D extruded transparent crystal block card (zero backdrop-filter blur). */
 function PixelBlockTile({ accent = 'cyan', className = '', children }: PixelBlockTileProps) {
   const tileRef = useRef<HTMLDivElement>(null);
-  const rawRotateX = useMotionValue(0);
-  const rawRotateY = useMotionValue(0);
-  const rotateX = useSpring(rawRotateX, { stiffness: 260, damping: 24, mass: 0.6 });
-  const rotateY = useSpring(rawRotateY, { stiffness: 260, damping: 24, mass: 0.6 });
+  const rawRotateX = useMotionValue(4);
+  const rawRotateY = useMotionValue(-4);
+  const rawZ = useMotionValue(0);
+
+  const rotateX = useSpring(rawRotateX, { stiffness: 240, damping: 22, mass: 0.65 });
+  const rotateY = useSpring(rawRotateY, { stiffness: 240, damping: 22, mass: 0.65 });
+  const z = useSpring(rawZ, { stiffness: 260, damping: 24, mass: 0.6 });
 
   const handlePointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
     const el = tileRef.current;
@@ -55,8 +59,9 @@ function PixelBlockTile({ accent = 'cyan', className = '', children }: PixelBloc
     const px = (e.clientX - rect.left) / rect.width;
     const py = (e.clientY - rect.top) / rect.height;
 
-    rawRotateX.set((0.5 - py) * 12);
-    rawRotateY.set((px - 0.5) * 14);
+    rawRotateX.set((0.5 - py) * 18);
+    rawRotateY.set((px - 0.5) * 20);
+    rawZ.set(18);
 
     el.style.setProperty('--glare-x', `${(px * 100).toFixed(1)}%`);
     el.style.setProperty('--glare-y', `${(py * 100).toFixed(1)}%`);
@@ -64,8 +69,9 @@ function PixelBlockTile({ accent = 'cyan', className = '', children }: PixelBloc
   };
 
   const handlePointerLeave = () => {
-    rawRotateX.set(0);
-    rawRotateY.set(0);
+    rawRotateX.set(4);
+    rawRotateY.set(-4);
+    rawZ.set(0);
     const el = tileRef.current;
     if (el) el.style.setProperty('--glare-opacity', '0');
   };
@@ -75,17 +81,42 @@ function PixelBlockTile({ accent = 'cyan', className = '', children }: PixelBloc
       ref={tileRef}
       className={`px-block-tile ${className}`.trim()}
       data-accent={accent}
-      style={{ rotateX, rotateY }}
+      style={{ rotateX, rotateY, z }}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
     >
+      {/* 3D extruded crystal prism faces */}
+      <span className="px-slab-back" aria-hidden="true" />
+      <span className="px-slab-edge px-slab-edge--bottom" aria-hidden="true" />
+      <span className="px-slab-edge px-slab-edge--right" aria-hidden="true" />
+      <span className="px-slab-edge px-slab-edge--left" aria-hidden="true" />
+      <span className="px-slab-edge px-slab-edge--top" aria-hidden="true" />
+
+      {/* Specular glare & floating 3D corner pixel studs */}
       <span className="px-tile-glare" aria-hidden="true" />
       <span className="px-stud px-stud--tl" aria-hidden="true" />
       <span className="px-stud px-stud--tr" aria-hidden="true" />
       <span className="px-stud px-stud--bl" aria-hidden="true" />
       <span className="px-stud px-stud--br" aria-hidden="true" />
-      {children}
+
+      <div className="px-tile-inner">{children}</div>
     </motion.div>
+  );
+}
+
+/** Real 6-face CSS 3D floating translucent pixel cube. */
+function PixelCube3D({ variant }: { variant: 'a' | 'b' | 'c' | 'd' | 'e' | 'f' }) {
+  return (
+    <div className={`px-cube3d px-cube3d--${variant}`} aria-hidden="true">
+      <div className="px-cube3d-spin">
+        <span className="px-cube-face px-cube-face--front" />
+        <span className="px-cube-face px-cube-face--back" />
+        <span className="px-cube-face px-cube-face--right" />
+        <span className="px-cube-face px-cube-face--left" />
+        <span className="px-cube-face px-cube-face--top" />
+        <span className="px-cube-face px-cube-face--bottom" />
+      </div>
+    </div>
   );
 }
 
@@ -122,17 +153,24 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
     mass: 0.85,
   });
 
+  // Subtle global 3D spatial camera orbit responding to pointer position
+  const rawCamX = useMotionValue(0);
+  const rawCamY = useMotionValue(0);
+  const camRotateX = useSpring(rawCamX, { stiffness: 75, damping: 20, mass: 0.9 });
+  const camRotateY = useSpring(rawCamY, { stiffness: 75, damping: 20, mass: 0.9 });
+
   useEffect(() => {
     rawPage.set(activePage);
   }, [activePage, rawPage]);
 
-  // Multi-stratum parallax transforms
+  // Multi-stratum 3D parallax transforms
   const bgParallaxY = useTransform(smoothPage, [0, 2], ['0vh', '-14vh']);
-  const clusterFastY = useTransform(smoothPage, [0, 2], ['0vh', '-34vh']);
-  const clusterNegY = useTransform(smoothPage, [0, 2], ['-10vh', '22vh']);
-  const stageParallaxY = useTransform(smoothPage, [0, 1, 2], ['0vh', '-16vh', '-26vh']);
-  const stageScale = useTransform(smoothPage, [0, 1, 2], [1, 0.86, 0.78]);
-  const stageOpacity = useTransform(smoothPage, [0, 1, 2], [1, 0.34, 0.26]);
+  const floorParallaxY = useTransform(smoothPage, [0, 2], ['0vh', '16vh']);
+  const clusterFastY = useTransform(smoothPage, [0, 2], ['0vh', '-36vh']);
+  const clusterNegY = useTransform(smoothPage, [0, 2], ['-8vh', '24vh']);
+  const stageParallaxY = useTransform(smoothPage, [0, 1, 2], ['0vh', '-14vh', '-24vh']);
+  const stageScale = useTransform(smoothPage, [0, 1, 2], [1, 0.88, 0.8]);
+  const stageOpacity = useTransform(smoothPage, [0, 1, 2], [1, 0.42, 0.34]);
   const deckY = useTransform(smoothPage, (v) => `${-v * 100}dvh`);
 
   const goToPage = useCallback((nextIndex: number) => {
@@ -166,8 +204,15 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
     });
   }, [activePage]);
 
-  // Single-wheel instant snap + keyboard navigation + touch swipe
+  // Global 3D camera pointer orbit + single-wheel snap + keyboard + touch swipe
   useEffect(() => {
+    const handlePointerMove = (e: PointerEvent) => {
+      const nx = e.clientX / window.innerWidth - 0.5;
+      const ny = e.clientY / window.innerHeight - 0.5;
+      rawCamY.set(nx * 5);
+      rawCamX.set(-ny * 4);
+    };
+
     const handleWheel = (e: WheelEvent) => {
       e.preventDefault();
       const dir = normalizeWheelDirection(e.deltaY);
@@ -207,18 +252,20 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
       if (dir !== 0) stepPage(dir);
     };
 
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
     window.addEventListener('wheel', handleWheel, { passive: false });
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('touchstart', handleTouchStart, { passive: true });
     window.addEventListener('touchend', handleTouchEnd, { passive: true });
 
     return () => {
+      window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('wheel', handleWheel);
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('touchstart', handleTouchStart);
       window.removeEventListener('touchend', handleTouchEnd);
     };
-  }, [goToPage, stepPage]);
+  }, [goToPage, rawCamX, rawCamY, stepPage]);
 
   const modeLabels: Record<VoxelPhysicsMode, string> = {
     monolith: copy.themeUi.crystalMatrix.modeMonolith,
@@ -229,34 +276,46 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
   return (
     <MotionConfig reducedMotion="user">
       <div className="px-viewport" data-active-page={activePage}>
-        {/* Stratum 0: Deep cosmic pixel grid & aurora parallax */}
+        {/* Global 3D spatial camera rig */}
         <motion.div
-          className="px-parallax-bg"
-          style={{ y: bgParallaxY }}
-          aria-hidden="true"
-        />
-
-        {/* Stratum 1A: Fast positive-parallax floating pixel glass blocks */}
-        <motion.div
-          className="px-parallax-cluster px-parallax-cluster--fast"
-          style={{ y: clusterFastY }}
-          aria-hidden="true"
+          className="px-3d-world"
+          style={{ rotateX: camRotateX, rotateY: camRotateY }}
         >
-          <span className="px-float-cube px-float-cube--a" />
-          <span className="px-float-cube px-float-cube--b" />
-          <span className="px-float-cube px-float-cube--c" />
-          <span className="px-float-cube px-float-cube--d" />
-        </motion.div>
+          {/* Stratum 0A: Deep cosmic pixel grid & aurora parallax */}
+          <motion.div
+            className="px-parallax-bg"
+            style={{ y: bgParallaxY }}
+            aria-hidden="true"
+          />
 
-        {/* Stratum 1B: Negative-parallax counter-drifting pixel glass blocks */}
-        <motion.div
-          className="px-parallax-cluster px-parallax-cluster--neg"
-          style={{ y: clusterNegY }}
-          aria-hidden="true"
-        >
-          <span className="px-float-cube px-float-cube--e" />
-          <span className="px-float-cube px-float-cube--f" />
-          <span className="px-float-cube px-float-cube--g" />
+          {/* Stratum 0B: 3D Perspective Architectural Floor & Ceiling Grid */}
+          <motion.div
+            className="px-3d-floor"
+            style={{ y: floorParallaxY }}
+            aria-hidden="true"
+          />
+
+          {/* Stratum 1A: Fast positive-parallax 6-face 3D floating pixel cubes */}
+          <motion.div
+            className="px-parallax-cluster px-parallax-cluster--fast"
+            style={{ y: clusterFastY }}
+            aria-hidden="true"
+          >
+            <PixelCube3D variant="a" />
+            <PixelCube3D variant="b" />
+            <PixelCube3D variant="c" />
+          </motion.div>
+
+          {/* Stratum 1B: Negative-parallax counter-drifting 6-face 3D pixel cubes */}
+          <motion.div
+            className="px-parallax-cluster px-parallax-cluster--neg"
+            style={{ y: clusterNegY }}
+            aria-hidden="true"
+          >
+            <PixelCube3D variant="d" />
+            <PixelCube3D variant="e" />
+            <PixelCube3D variant="f" />
+          </motion.div>
         </motion.div>
 
         {/* Stratum 2: Persistent 3D Glass Voxel LX Monolith backdrop/hero stage */}
@@ -272,7 +331,7 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
           />
         </motion.div>
 
-        {/* Persistent Top Pixel HUD */}
+        {/* Persistent Top Pixel HUD (pure transparent crystal, zero blur) */}
         <header className="px-top-hud">
           <div className="px-hud-brand">
             <span className="px-hud-badge">LX</span>
@@ -299,7 +358,7 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
           </div>
         </header>
 
-        {/* Right-edge Pixel-Block Pager Rail (replaces native scrollbar) */}
+        {/* Right-edge 3D Pixel-Block Pager Rail */}
         <nav className="px-pager-rail" aria-label="Page navigation">
           {copy.pages.map((page, idx) => (
             <button
@@ -333,7 +392,7 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
 
               <div className="px-hero-bottom">
                 <motion.div
-                  className="px-hero-copy-block"
+                  className="px-hero-copy-wrap"
                   initial={false}
                   animate={
                     activePage === 0
@@ -342,9 +401,11 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
                   }
                   transition={{ type: 'spring', stiffness: 160, damping: 24 }}
                 >
-                  <p className="px-eyebrow">{copy.hero.eyebrow}</p>
-                  <h1 className="px-headline">{copy.hero.headline}</h1>
-                  <p className="px-subline">{copy.hero.subline}</p>
+                  <PixelBlockTile accent="pink" className="px-hero-copy-block">
+                    <p className="px-eyebrow">{copy.hero.eyebrow}</p>
+                    <h1 className="px-headline">{copy.hero.headline}</h1>
+                    <p className="px-subline">{copy.hero.subline}</p>
+                  </PixelBlockTile>
                 </motion.div>
 
                 <div className="px-hero-actions">
@@ -369,7 +430,7 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
             </div>
           </section>
 
-          {/* SCREEN 02: PIXEL-BLOCK MOSAIC ABOUT */}
+          {/* SCREEN 02: 3D PIXEL-BLOCK MOSAIC ABOUT */}
           <section
             className="px-screen px-screen--mosaic"
             aria-label={copy.pages[1].label}
@@ -430,7 +491,7 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
             </div>
           </section>
 
-          {/* SCREEN 03: PIXEL-BLOCK HIGHLIGHTS & SIGNAL */}
+          {/* SCREEN 03: 3D PIXEL-BLOCK HIGHLIGHTS & SIGNAL */}
           <section
             className="px-screen px-screen--signals"
             aria-label={copy.pages[2].label}

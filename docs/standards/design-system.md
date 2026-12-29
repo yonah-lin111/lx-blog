@@ -63,8 +63,8 @@ kkkkkkkkkkk.....kkkk
 |---|---|---|
 | `--cm-bg` | `#07060f` | 暗夜极光舞台主背景 |
 | `--cm-bg-elevated` | `rgba(18, 16, 34, 0.62)` | 抬升态玻璃容器 |
-| `--cm-bg-glass` | `rgba(20, 18, 38, 0.52)` | 标准磨砂玻璃面板（配合 `backdrop-filter: blur(20px) saturate(165%)`） |
-| `--cm-bg-glass-strong` | `rgba(24, 21, 46, 0.78)` | 高对比浮层（语言切换器、底部磁吸 Dock） |
+| `--cm-bg-glass` | `rgba(12, 10, 26, 0.44)` | 纯透明晶体面板（**禁止使用 `backdrop-filter: blur`**，保持背后 3D 体素与网格锐利透出） |
+| `--cm-bg-glass-strong` | `rgba(14, 12, 30, 0.72)` | 高对比透明浮层（语言切换器、右侧 3D 翻页方块、翻页按钮） |
 | `--cm-text` | `#f4f1fb` | 主正文与标题文字 |
 | `--cm-text-muted` | `#a9a3be` | 摘要、日期、次级元信息 |
 | `--cm-border` | `rgba(255, 255, 255, 0.12)` | 1px 玻璃边缘线 |
@@ -86,9 +86,9 @@ kkkkkkkkkkk.....kkkk
 
 - **首页全视口像素方块视差架构（无滚动条整屏切换）**：
   - 首页锁定 `100dvh` 视口并隐藏原生滚动条（`scrollbar-width: none` / `::-webkit-scrollbar { display: none }`），通过单次滚轮（带 720ms 惯性防抖）、键盘方向键/翻页键、触控上下滑或右侧 **像素方块进度条（`01 / 02 / 03`）** 直接切换整屏。
-  - 切屏由 `motion/react` 弹簧进度同步驱动四层视差：深空像素网格背景、正/负双向漂浮像素玻璃方块集群、持续悬浮于景深中的 3D 玻璃体素碑（随页切换物理态 `MONOLITH` → `WAVE` → `ZERO-G`）以及前景 3 屏像素方块内容层。
-- **顶部透明 HUD**：展示品牌标识、体素统计与物理模式切换按钮（`MONOLITH` / `ZERO-G` / `WAVE`），搭配右上角双语切换胶囊 `.crystal-lang-switch`。
-- **像素方块拼贴模块（Pixel-Block Mosaic）**：首页简介与导览全部采用硬朗直角像素方块（`border-radius: 0`）、`--cm-bg-glass` 磨砂玻璃、`1px solid var(--cm-border-strong)`、四角 `6px` 像素铆钉（`.px-stud`）、`3×3` 像素微标以及鼠标追踪 Fresnel 高光扫射与轻微 3D 倾斜。
+  - 切屏由 `motion/react` 弹簧进度同步驱动四层 3D 视差：深空像素点阵 + 3D 透视地面网格（`rotateX(74deg)`）、正/负双向 6 面体 CSS 3D 旋转透明像素立方体、持续悬浮于景深中的 3D 玻璃体素碑（随页切换物理态 `MONOLITH` → `WAVE` → `ZERO-G`）以及随鼠标轻微公转的全局 3D 空间视角。
+- **顶部透明 HUD**：展示品牌标识、体素统计与物理模式切换按钮（`MONOLITH` / `ZERO-G` / `WAVE`），搭配右上角双语切换胶囊 `.crystal-lang-switch`（纯透明 + 3D 挤出硬投影，零模糊）。
+- **3D 挤出透明像素方块卡片（3D Extruded Prism Cards）**：所有卡片均采用纯透明 RGBA 晶体材质（**零 `backdrop-filter: blur`**）与真实 CSS 3D 挤出几何（`transform-style: preserve-3d`、背板 `translateZ(-16px)`、四向 16px 挤出侧壁、内容按 `translateZ(12px–26px)` 分层弹出、四角 `7px` 悬浮像素铆钉、光标追踪高光扫射与交互式 3D 倾斜抬升）。
 - **文章阅读页与评论区**：文章页延续同一套暗色磨砂玻璃容器与粉青标签，采用常规纵向阅读滚动与 `72ch` 舒适行宽；Giscus 评论区位于文末，顶部以 `1px dashed var(--cm-border)` 分隔，使用 `client:only="react"` 挂载。
 
 ## 交互、性能与无障碍守卫

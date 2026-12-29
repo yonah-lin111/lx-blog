@@ -42,4 +42,13 @@ describe('Astro static build output verification (Crystal Matrix)', () => {
 
     expect(hasThreeVoxelBundle).toBe(true);
   });
+
+  it('uses pure transparency without backdrop-filter blur in Crystal Matrix CSS', () => {
+    const css = readFileSync(
+      resolve(process.cwd(), 'src/styles/crystal-matrix.css'),
+      'utf-8',
+    );
+    expect(css).not.toMatch(/backdrop-filter\s*:/i);
+    expect(css).toContain('transform-style: preserve-3d');
+  });
 });
