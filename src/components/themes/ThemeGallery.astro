@@ -1,0 +1,114 @@
+---
+import LxMark from '../lx/LxMark.astro';
+import { getCopy, localePath, type Locale } from '../../config/i18n';
+import { getThemeShowcase } from '../../config/themeShowcase';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const siteCopy = getCopy(locale);
+const showcase = getThemeShowcase(locale);
+---
+
+<main class="gallery-shell">
+  <header class="gallery-header">
+    <div class="gallery-brand-row">
+      <div class="gallery-brand">
+        <LxMark label={siteCopy.brandLabel} pixelSize={3} />
+        <p class="gallery-eyebrow">{showcase.gallery.eyebrow}</p>
+      </div>
+      <a class="gallery-back" href={localePath(locale, '/')}>
+        {showcase.gallery.backHomeLabel}
+      </a>
+    </div>
+    <h1 class="gallery-title">{showcase.gallery.title}</h1>
+    <p class="gallery-subtitle">{showcase.gallery.subtitle}</p>
+  </header>
+
+  <section class="gallery-grid" aria-label={showcase.gallery.eyebrow}>
+    {showcase.themes.map((theme, index) => (
+      <article class="gallery-card">
+        <div class="gallery-card-head">
+          <div class="gallery-card-id">
+            <span class="gallery-card-num">{String(index + 1).padStart(2, '0')}</span>
+            <h2 class="gallery-card-name">{theme.name}</h2>
+          </div>
+          <span class="gallery-polarity">{theme.polarity}</span>
+        </div>
+
+        <div class={`mini-stage mini-stage--${theme.id}`} aria-hidden="true">
+          {theme.id === 'prism-os' && (
+            <>
+              <div class="mini-win mini-win-a">
+                <div class="mini-win-bar">
+                  <span class="mini-dot"></span>
+                  <span class="mini-dot mini-dot--cyan"></span>
+                </div>
+              </div>
+              <div class="mini-win mini-win-b">
+                <div class="mini-win-bar">
+                  <span class="mini-dot mini-dot--cyan"></span>
+                  <span class="mini-dot"></span>
+                </div>
+              </div>
+            </>
+          )}
+          {theme.id === 'daylight-loupe' && (
+            <>
+              <div class="mini-paper-lines">
+                <span>001 / OPTICAL BENCH</span>
+                <span>002 / BAYER HALFTONE X-RAY</span>
+                <span>003 / CHROMATIC PRISM LENS</span>
+              </div>
+              <div class="mini-loupe-ring"></div>
+            </>
+          )}
+          {theme.id === 'dither-stage' && (
+            <div class="mini-dither-hud">
+              <span>BAYER 8x8 // WEBGL2 FLUID</span>
+              <span>HOLD: WARP · CLICK: SHOCKWAVE</span>
+            </div>
+          )}
+          {theme.id === 'crystal-matrix' && (
+            <div class="mini-voxel-cluster">
+              {Array.from({ length: 18 }).map(() => (
+                <span class="mini-voxel"></span>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <p class="gallery-tagline">{theme.tagline}</p>
+        <p class="gallery-summary">{theme.summary}</p>
+
+        <dl class="gallery-meta-list">
+          <div class="gallery-meta-row">
+            <dt>{showcase.gallery.compareHeaders.material}</dt>
+            <dd>{theme.materialLabel}</dd>
+          </div>
+          <div class="gallery-meta-row">
+            <dt>{showcase.gallery.compareHeaders.pixel}</dt>
+            <dd>{theme.pixelEngineLabel}</dd>
+          </div>
+          <div class="gallery-meta-row">
+            <dt>{showcase.gallery.compareHeaders.interaction}</dt>
+            <dd>{theme.interactionLabel}</dd>
+          </div>
+        </dl>
+
+        <div class="gallery-card-foot">
+          <div class="gallery-swatches" aria-hidden="true">
+            {theme.swatches.map((hex) => (
+              <span class="gallery-swatch" style={`background:${hex}`}></span>
+            ))}
+          </div>
+          <a class="gallery-cta" href={localePath(locale, theme.path)}>
+            {showcase.gallery.openThemeLabel} -&gt;
+          </a>
+        </div>
+      </article>
+    ))}
+  </section>
+</main>

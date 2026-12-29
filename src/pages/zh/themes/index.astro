@@ -1,0 +1,19 @@
+---
+import '../../../styles/themes/gallery.css';
+import ThemePreviewLayout from '../../../layouts/ThemePreviewLayout.astro';
+import ThemeGallery from '../../../components/themes/ThemeGallery.astro';
+import { getThemeShowcase } from '../../../config/themeShowcase';
+
+const locale = 'zh' as const;
+const showcase = getThemeShowcase(locale);
+---
+
+<ThemePreviewLayout
+  locale={locale}
+  themeId="gallery"
+  currentPath="/themes/"
+  title={`${showcase.gallery.eyebrow} — lx 博客`}
+  description={showcase.gallery.subtitle}
+>
+  <ThemeGallery locale={locale} />
+</ThemePreviewLayout>
