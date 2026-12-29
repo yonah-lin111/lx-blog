@@ -1,17 +1,24 @@
-# 设计系统：LX 像素主题
+# 设计系统：LX Crystal Matrix（3D 玻璃体素像素主题）
 
-本文定义 lx-blog 的视觉语言。主题取自 lx-tui 的 LX 像素字标与品牌配色，转译为博客的静态页面令牌；所有颜色、字体与节奏必须从本文件与 `src/styles/tokens.css` 取用。
+本文定义 `lx-blog` 的正式视觉语言与交互参考。主题以 `lx-tui` 的 20×14 `LX` 粉-青像素基因作为核心符号，升级为 **深邃暗夜极光 × 3D 物理折射玻璃体素 × 透明空间 Bento 卡片** 的现代光学像素风格。所有颜色、材质、字体与节奏必须从本文件与 `src/styles/tokens.css` 取用，并以首页参考实现 `src/components/crystal-matrix/` + `src/styles/crystal-matrix.css` 为基准。
 
-## 主题定位
+## 主题定位与参考实现
 
-- 风格：终端像素风、低装饰、高对比；保留 lx 的粉 → 蓝品牌轴。
-- 布局：内容优先、充足留白、清晰的代码块与阅读排版；不堆叠装饰性动效。
-- 背景默认浅色纸面、深色墨字；支持 `prefers-color-scheme: dark` 的暗色令牌，不做用户切换按钮。
-- 不使用渐变背景、玻璃拟态、外链字体、外链图片与第三方图标库。
+- **风格极性**：暗色优先（`color-scheme: dark`，深空底色 `#07060f` + 28px 像素点阵与粉/青/天空蓝柔和极光光晕），高对比亮白正文（`#f4f1fb`）与半透明磨砂玻璃层次。
+- **核心视觉锚点（3D 玻璃体素碑）**：将 20×14 `LX` 像素字标立体化为 212 块物理玻璃体素（单次 Draw Call `THREE.InstancedMesh` + `MeshPhysicalMaterial` + 粉/青双点光源与轮廓光），支持 `MONOLITH`（完整体素碑）/ `ZERO-G`（失重爆散星群）/ `WAVE`（立体正弦潮汐）三态物理切换。
+- **参考实现路径**：
+  - 3D 体素画布：`src/components/crystal-matrix/CrystalVoxelCanvas.tsx`
+  - 空间 Bento 与磁吸 Dock 交互岛：`src/components/crystal-matrix/CrystalMatrixIsland.tsx`
+  - 主题样式基准：`src/styles/crystal-matrix.css`
+  - 唯一像素矩阵真相源：`src/config/lxMatrix.ts`
+- **静态优先与按需加载边界**：
+  - `Three.js` 与 `motion/react` 仅允许挂载在首页或明确需要 3D/空间交互的 `client:only="react"` 交互岛中；
+  - 文章详情页、归档页等纯阅读页必须保持纯静态 HTML + 零 WebGL 开销，沿用同一套暗色磨砂玻璃令牌与 `72ch` 舒适阅读宽度。
+- **禁止外链资源**：不使用外链字体、外链图片 CDN 或第三方图标库，全部使用原生系统字体与本地/内联资产。
 
-## 品牌像素字标
+## 品牌像素字标（20×14 唯一真相源）
 
-字标沿用 lx-tui 的 20×14 像素 `LX` 造型，字符即调色板槽位：`.` 透明，`k` 描边，`p` 主体粉，`n` 深粉，`b` 天空蓝，`c` 亮青，`w` 高光白。
+字标定义集中在 `src/config/lxMatrix.ts`（`LX_GRID`、`LX_SLOT_TOKEN_MAP`、`getLxVoxelCells()`），字符即调色板槽位：`.` 透明，`k` 描边，`p` 主体粉，`n` 深粉，`b` 天空蓝，`c` 亮青，`w` 高光白（共 212 个非透明体素）。
 
 ```text
 .kkk...kkkkk....kkkk
@@ -30,66 +37,73 @@ kbbbbbkpnnkk...knnnk
 kkkkkkkkkkk.....kkkk
 ```
 
-- 字号：首页顶部使用像素字标；favicon 与社交预览使用同一造型的简化版本。
-- 展示尺寸：按整数倍放大，保持像素边缘锐利（`image-rendering: pixelated`），不拉伸变形。
-- 黑白/单色打印环境下可只用描边色 `k` 与背景，不依赖渐变识别。
+- 2D 场景通过 `src/components/lx/LxMark.astro` 渲染；3D 场景通过 `getLxVoxelCells()` 驱动 `THREE.InstancedMesh`，禁止在组件中复制矩阵字面量。
+- 2D 展示按整数倍放大，保持像素边缘锐利；3D 展示保持等比立方体素比例，不得拉伸变形。
 
-## 颜色令牌
+## 颜色与玻璃材质令牌（`src/styles/tokens.css`）
 
-以下为默认主题（浅色）令牌；暗色在 `tokens.css` 的 `@media (prefers-color-scheme: dark)` 中覆写。
+### 品牌像素核心色
 
-| 令牌 | 浅色值 | 用途 |
+| 令牌 | 色值 | 用途 |
 |---|---|---|
-| `--lx-ink` | `#1a1a2e` | 主文字、描边 `k` |
-| `--lx-muted` | `#8a8699` | 次要文字、元信息 |
-| `--lx-paper` | `#faf8f5` | 页面背景 |
-| `--lx-surface` | `#ffffff` | 卡片、代码块底 |
-| `--lx-border` | `#d9d4cc` | 边框、分隔线 |
-| `--lx-pink` | `#e8a6c4` | 品牌主粉 `p`（浅色态用深色文字对比版） |
-| `--lx-pink-deep` | `#b85a8a` | 深粉 `n`，链接悬停、强调 |
+| `--lx-ink` | `#1a1a2e` | 字标深色描边 `k` |
+| `--lx-muted` | `#a9a3be` | 次要文字、元信息 |
+| `--lx-paper` | `#07060f` | 全局深空页面底色 |
+| `--lx-surface` | `rgba(20, 18, 38, 0.52)` | 通用半透明玻璃表面 |
+| `--lx-border` | `rgba(255, 255, 255, 0.12)` | 基础玻璃描边、分隔线 |
+| `--lx-pink` | `#e8a6c4` | 品牌主粉 `p`、点光源与高亮 |
+| `--lx-pink-deep` | `#b85a8a` | 深粉 `n`、焦点环与强调色 |
 | `--lx-sky` | `#8fc7e8` | 品牌天空蓝 `b` |
-| `--lx-cyan` | `#7cc4fa` | 亮青 `c`，高光、标记 |
+| `--lx-cyan` | `#7cc4fa` | 亮青 `c`、高光与冷色点光源 |
 | `--lx-white` | `#ffffff` | 高光 `w` |
 
-- 品牌粉蓝来自 lx-tui 的 256 色槽位：粉 `Indexed 218`、深粉 `Indexed 168`、天空蓝 `Indexed 117`、亮青 `Indexed 195`；在网页中使用表中对应的 RGB 令牌，不直接写 `Indexed`。
-- 链接与强调优先使用 `--lx-pink-deep`，保证浅色背景上的可读对比度；`--lx-pink` 与 `--lx-sky` 用于装饰、标签与选中态背景。
-- 暗色主题下文字使用近白，品牌粉蓝保持色相、降低亮度对比，不改变视觉识别。
+### Crystal Matrix 空间玻璃令牌
+
+| 令牌 | 值 | 用途 |
+|---|---|---|
+| `--cm-bg` | `#07060f` | 暗夜极光舞台主背景 |
+| `--cm-bg-elevated` | `rgba(18, 16, 34, 0.62)` | 抬升态玻璃容器 |
+| `--cm-bg-glass` | `rgba(20, 18, 38, 0.52)` | 标准磨砂玻璃面板（配合 `backdrop-filter: blur(20px) saturate(165%)`） |
+| `--cm-bg-glass-strong` | `rgba(24, 21, 46, 0.78)` | 高对比浮层（语言切换器、底部磁吸 Dock） |
+| `--cm-text` | `#f4f1fb` | 主正文与标题文字 |
+| `--cm-text-muted` | `#a9a3be` | 摘要、日期、次级元信息 |
+| `--cm-border` | `rgba(255, 255, 255, 0.12)` | 1px 玻璃边缘线 |
+| `--cm-border-strong` | `rgba(255, 255, 255, 0.22)` | 悬停/激活态玻璃亮边 |
+| `--cm-shadow` | `0 24px 64px rgba(2, 2, 10, 0.56)` | 空间浮层深阴影 |
+
+- 品牌粉蓝延续 `lx-tui` 256 色基因，网页中统一通过 `--lx-*` 与 `--cm-*` CSS 变量引用，禁止在组件中写死散落的色值。
 
 ## 字体与排版
 
-- 正文字体：系统无衬线栈，优先使用各平台原生字体，不依赖外链字体或额外字体包：
-
+- **正文字体**（系统无衬线栈，零外链字体）：
   `--font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif`
-
-  - Windows 优先 `Segoe UI`，中文回退 `Microsoft YaHei`。
-  - macOS 优先系统 `-apple-system` / `PingFang SC`。
-  - Linux 回退 `Roboto` / `Arial` / `Noto Sans SC`。
-- 等宽字体：仅用于 `code`、`pre`、`kbd`、`samp` 与元信息标签（`.eyebrow`、`.panel-label`、`.panel-date`、`.tag-list li`、`.site-footer`），保留终端像素风辨识度：
-
+- **等宽字体**（用于代码、HUD 遥测栏、编号、标签与元信息，保留终端像素风辨识度）：
   `--font-mono: ui-monospace, 'SFMono-Regular', 'SF Mono', 'Cascadia Mono', 'Cascadia Code', Consolas, 'Liberation Mono', 'Courier New', monospace`
+- 字体令牌仅定义在 `src/styles/tokens.css`，组件禁止另写 `font-family` 栈。
+- 文章正文页保持最大行宽 `72ch`、正文 `16px`、行高 `1.75`；首页空间舞台最大宽度 `1220px`，左右安全边距 `24px`（移动端收窄为 `16px`）。
 
-- 字体令牌只定义在 `src/styles/tokens.css` 的 `--font-sans` / `--font-mono`，组件禁止另写 `font-family` 栈。
-- 字号：正文 `16px`，行高 `1.75`；标题按 `h1` 2rem、`h2` 1.5rem、`h3` 1.25rem 递减；元信息 `0.875rem`。
-- 行宽：正文最大 `72ch`；代码块与图片不超过内容列宽。
-- 中英文混排遵循浏览器默认字距，不使用全角空格填充对齐。
-- 字体必须选择系统实际存在或内置回退的字体，不允许使用未打包的 `@font-face` 远程字体。
+## 布局与空间组件规范
 
-## 布局与组件
+- **顶部透明 HUD**：展示品牌标识、体素统计与物理模式切换按钮（`MONOLITH` / `ZERO-G` / `WAVE`），搭配右上角双语切换胶囊 `.crystal-lang-switch`。
+- **空间 Bento 网格**：卡片采用 `--cm-bg-glass` 磨砂玻璃 + `1px solid var(--cm-border)` + 四角 `4px` 像素角标 + 鼠标追踪 Fresnel 高光扫射与轻微 3D 倾斜（`rotateX`/`rotateY`）。
+- **底部磁吸分类 Dock**：固定悬浮于视口底部中央，支持按分类过滤并用 `motion/react` `layout` 弹簧重排网格。
+- **文章阅读页与评论区**：文章页延续同一套暗色磨砂玻璃容器与粉青标签；Giscus 评论区位于文末，顶部以 `1px dashed var(--cm-border)` 分隔，使用 `client:only="react"` 挂载。
 
-- 页面容器最大宽度 `72ch`，左右安全边距 `24px`。
-- 文章卡片/列表使用 `1px solid var(--lx-border)` 与直角或 2px 小圆角，不使用大圆角与投影。
-- 代码块使用 `--lx-surface` 底色、`1px` 边框、等宽字体，保留语言标签与复制按钮（若实现）。
-- 标签使用小号等宽胶囊，背景 `--lx-pink` 或 `--lx-sky` 的低透明度版本，文字用 `--lx-ink`。
-- 评论区块位于文章末尾，顶部用 `1px dashed var(--lx-border)` 与正文分隔，不包裹重边框卡片。
+## 交互、性能与无障碍守卫
 
-## 交互与动效
-
-- 悬停只做颜色或下划线变化，不做位移、缩放与弹跳。
-- 焦点样式使用 `2px solid var(--lx-pink-deep)`，不用浏览器默认虚线。
-- `prefers-reduced-motion: reduce` 下关闭非必要过渡。
+- **焦点环**：所有可交互元素必须保留高对比焦点样式 `2px solid var(--lx-pink-deep)`（`outline-offset: 2px`）。
+- **减弱动效（`prefers-reduced-motion: reduce`）**：
+  - 所有 React 交互岛必须包裹 `<MotionConfig reducedMotion="user">`；
+  - 3D WebGL 画布在减弱动效模式下仅渲染一帧静态画面，禁止持续 `requestAnimationFrame` 循环。
+- **WebGL 性能与资源清理硬约束**：
+  - `renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))`；
+  - 使用 `ResizeObserver` 同步画布尺寸与相机纵横比；
+  - 监听 `visibilitychange`，页面切入后台时暂停动画循环；
+  - WebGL 初始化失败时必须优雅降级为纯 CSS 3D 体素网格（与 `<noscript>` 语义内容）；
+  - 组件卸载必须严格调用 `geometry.dispose()`、`material.dispose()`、`mesh.dispose()`、`renderer.dispose()`，防止 GPU 内存泄漏。
 
 ## 禁止事项
 
-- 禁止在组件中写死十六进制色值、字号或外链字体。
-- 禁止引入与 LX 像素主题冲突的通用 UI 框架默认皮肤。
-- 禁止用外部 CDN 图标或字体替代本地资源。
+- 禁止在组件中写死与 `tokens.css` 脱节的十六进制色值、自定义外链字体或通用 UI 框架皮肤（如 Tailwind / MUI 默认主题）。
+- 禁止在普通文章详情页引入 `three` 或全屏 WebGL 画布。
+- 禁止用外部 CDN 图标或图片替代本地资源。

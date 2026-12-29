@@ -14,7 +14,8 @@
 - 内容修改只允许改 `src/content/blog/`、`src/assets/images/` 等数据文件；修改布局、组件或构建配置前先确认职责归属。
 - 保留 `src/` 目录边界：`layouts/` 只做页面壳与 SEO 元信息，`components/` 只做可复用 UI，`lib/` 只做数据查询与解析，`pages/` 只做路由与页面组装；禁止在布局里堆业务逻辑。
 - 评论区使用 `@giscus/react`，只能在浏览器侧挂载（`client:only="react"`）；Giscus 数据存 GitHub Discussions，不写入仓库文件，禁止用 agent 修改讨论正文或绕过人工审核自动公开发布。
-- 项目主题为 **LX 像素风格**：颜色、字体、间距只从 `src/styles/tokens.css` 与 `docs/standards/design-system.md` 取用，禁止在组件里写死色值或引入其他主题。
+- 项目主题为 **LX Crystal Matrix（3D 玻璃体素像素风格）**：视觉参考以首页 `src/components/crystal-matrix/` 与 `src/styles/crystal-matrix.css` 为基准（20×14 `LX` 粉-青像素矩阵唯一真相源 `src/config/lxMatrix.ts` + `THREE.InstancedMesh` 3D 物理玻璃体素碑 + 透明空间 Bento 卡片 + 磁吸分类 Dock）。颜色、玻璃材质、字体与间距只从 `src/styles/tokens.css` 与 `docs/standards/design-system.md` 取用，禁止写死色值、引入外链字体/CDN 或引入其他主题。
+- 3D 与动效交互岛守卫：`three` 与 `motion/react` 仅允许通过 `client:only="react"` 挂载于首页等图形交互岛，禁止污染纯静态文章阅读页；所有交互岛必须包裹 `<MotionConfig reducedMotion="user">`，WebGL 画布必须落实 `dpr <= 2`、`visibilitychange` 后台暂停、`prefers-reduced-motion` 单帧静绘、WebGL 失败 CSS 降级及卸载全量 `dispose()`。
 - 多语言：默认语言为英语，首页位于 `/`；中文位于 `/zh/`。界面文案集中在 `src/config/i18n.ts`，一个页面只通过 `BaseLayout` 的 `locale` 渲染对应语言，禁止在组件里混写中英文。
 - 文案与内容语言跟随用户输入语言；代码标识符、配置键、目录名使用英文稳定值；仓库文档使用简体中文。
 - 修改内容后至少运行：`pnpm check` 与 `pnpm build`；只针对受影响页面或字段做手工核对。
