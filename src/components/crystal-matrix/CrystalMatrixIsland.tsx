@@ -40,13 +40,21 @@ const PHYSICS_MODES: readonly VoxelPhysicsMode[] = [
   'zero-g',
 ];
 
+/** Radial off-screen origins for Screen 03's 4-corner orbital converge animation. */
+const ORBIT_ORIGINS: readonly { x: number; y: number }[] = [
+  { x: -110, y: -70 },
+  { x: 110, y: -70 },
+  { x: -110, y: 70 },
+  { x: 110, y: 70 },
+];
+
 interface PixelBlockTileProps {
   accent?: AccentSlot;
   className?: string;
   children: ReactNode;
 }
 
-/** Upright 3D extruded solid crystal block card (zero crooked resting tilt, zero blur). */
+/** Upright 3D extruded solid crystal block card with complete 4-corner transparent wireframe depth. */
 function PixelBlockTile({ accent = 'cyan', className = '', children }: PixelBlockTileProps) {
   const tileRef = useRef<HTMLDivElement>(null);
   const rawRotateX = useMotionValue(0);
@@ -64,7 +72,6 @@ function PixelBlockTile({ accent = 'cyan', className = '', children }: PixelBloc
     const px = (e.clientX - rect.left) / rect.width;
     const py = (e.clientY - rect.top) / rect.height;
 
-    // Keep card crisp and upright: tiny micro-tilt only on hover
     rawRotateX.set((0.5 - py) * 5);
     rawRotateY.set((px - 0.5) * 6);
 
@@ -89,10 +96,11 @@ function PixelBlockTile({ accent = 'cyan', className = '', children }: PixelBloc
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
     >
-      {/* Solid upright 3D oblique crystal block extrusion: rear plate + right & bottom 45deg walls */}
+      {/* Solid upright 3D oblique crystal extrusion + top-left internal wireframe depth strut */}
       <span className="px-slab-rear" aria-hidden="true" />
       <span className="px-slab-side-right" aria-hidden="true" />
       <span className="px-slab-side-bottom" aria-hidden="true" />
+      <span className="px-slab-strut-tl" aria-hidden="true" />
 
       {/* Specular glare & crisp 3D corner pixel studs */}
       <span className="px-tile-glare" aria-hidden="true" />
@@ -168,9 +176,31 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
   const floorParallaxY = useTransform(smoothPage, [0, 5], ['0vh', '22vh']);
   const clusterFastY = useTransform(smoothPage, [0, 5], ['0vh', '-56vh']);
   const clusterNegY = useTransform(smoothPage, [0, 5], ['-10vh', '38vh']);
-  const stageParallaxY = useTransform(smoothPage, [0, 1, 5], ['0vh', '-12vh', '-18vh']);
-  const stageScale = useTransform(smoothPage, [0, 1, 5], [1, 0.9, 0.86]);
-  const stageOpacity = useTransform(smoothPage, [0, 1, 5], [1, 0.52, 0.46]);
+  // Keep 3D LX logo crisp and centered on Screen 03 (Orbit window) and Screen 01 (Monolith)
+  const stageParallaxY = useTransform(smoothPage, [0, 1, 2, 3, 4, 5], [
+    '0vh',
+    '-10vh',
+    '4vh',
+    '-8vh',
+    '-6vh',
+    '-12vh',
+  ]);
+  const stageScale = useTransform(smoothPage, [0, 1, 2, 3, 4, 5], [
+    1,
+    0.88,
+    0.96,
+    0.9,
+    0.88,
+    0.92,
+  ]);
+  const stageOpacity = useTransform(smoothPage, [0, 1, 2, 3, 4, 5], [
+    1,
+    0.46,
+    0.76,
+    0.5,
+    0.48,
+    0.58,
+  ]);
   const deckY = useTransform(smoothPage, (v) => `${-v * 100}dvh`);
 
   const goToPage = useCallback((nextIndex: number) => {
@@ -205,7 +235,6 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
     });
   }, []);
 
-  // Global 3D camera pointer orbit + single-wheel snap + keyboard + touch swipe
   useEffect(() => {
     const handlePointerMove = (e: PointerEvent) => {
       const nx = e.clientX / window.innerWidth - 0.5;
@@ -379,16 +408,17 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
           ))}
         </nav>
 
-        {/* Stratum 3: Full-Viewport 6-Screen Snap Deck */}
+        {/* Stratum 3: Full-Viewport 6-Screen Snap Deck (6 Distinct Architectural Layouts & Animations) */}
         <motion.main className="px-deck" style={{ y: deckY }}>
-          {/* SCREEN 01: 3D MONOLITH HERO IN 3D SPATIAL CRYSTAL CHAMBER */}
+          {/* ===============================================================
+              SCREEN 01 (MONOLITH): 3D CRYSTAL CHAMBER HERO
+              =============================================================== */}
           <section
             className="px-screen px-screen--hero"
             aria-label={copy.pages[0].label}
             aria-hidden={activePage !== 0}
           >
             <div className="px-hero-frame">
-              {/* 3D recessed crystal chamber walls & perspective corner struts */}
               <span className="px-chamber-back" aria-hidden="true" />
               <span className="px-chamber-bevel-right" aria-hidden="true" />
               <span className="px-chamber-bevel-bottom" aria-hidden="true" />
@@ -407,10 +437,10 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
                   initial={false}
                   animate={
                     activePage === 0
-                      ? { opacity: 1, y: 0 }
-                      : { opacity: 0.25, y: -28 }
+                      ? { opacity: 1, y: 0, scale: 1 }
+                      : { opacity: 0.12, y: 40, scale: 0.94 }
                   }
-                  transition={{ type: 'spring', stiffness: 160, damping: 24 }}
+                  transition={{ type: 'spring', stiffness: 150, damping: 22 }}
                 >
                   <PixelBlockTile accent="pink" className="px-hero-copy-block">
                     <p className="px-eyebrow">{copy.hero.eyebrow}</p>
@@ -419,7 +449,16 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
                   </PixelBlockTile>
                 </motion.div>
 
-                <div className="px-hero-actions">
+                <motion.div
+                  className="px-hero-actions"
+                  initial={false}
+                  animate={
+                    activePage === 0
+                      ? { opacity: 1, x: 0 }
+                      : { opacity: 0.1, x: 40 }
+                  }
+                  transition={{ type: 'spring', stiffness: 150, damping: 22, delay: 0.06 }}
+                >
                   <p className="px-stage-hint">{copy.themeUi.crystalMatrix.clickHint}</p>
                   <button
                     type="button"
@@ -436,244 +475,347 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
                       ↓
                     </span>
                   </button>
-                </div>
+                </motion.div>
               </div>
             </div>
           </section>
 
-          {/* SCREEN 02 (HELIX): 3D PIXEL-BLOCK MOSAIC ABOUT */}
+          {/* ===============================================================
+              SCREEN 02 (HELIX): OPPOSING SPLIT MOSAIC (LEFT FLY-IN vs RIGHT CASCADE)
+              =============================================================== */}
           <section
             className="px-screen px-screen--mosaic"
             aria-label={copy.pages[1].label}
             aria-hidden={activePage !== 1}
           >
             <div className="px-screen-inner">
-              <motion.div
-                className="px-mosaic-grid"
-                initial={false}
-                animate={
-                  activePage === 1
-                    ? { opacity: 1, y: 0 }
-                    : { opacity: 0.2, y: activePage < 1 ? 42 : -42 }
-                }
-                transition={{ type: 'spring', stiffness: 150, damping: 24 }}
-              >
-                <PixelBlockTile accent="pink" className="px-mosaic-lead">
-                  <p className="px-eyebrow">{copy.about.eyebrow}</p>
-                  <h2 className="px-section-title">{copy.about.title}</h2>
-                  <p className="px-lead-text">{copy.about.lead}</p>
-                  <div className="px-pixel-bar" aria-hidden="true">
-                    {Array.from({ length: 12 }).map((_, i) => (
-                      <span key={i} className="px-bar-cell" />
-                    ))}
-                  </div>
-                </PixelBlockTile>
+              <div className="px-mosaic-grid">
+                <motion.div
+                  className="px-mosaic-lead-wrap"
+                  initial={false}
+                  animate={
+                    activePage === 1
+                      ? { opacity: 1, x: 0, scale: 1 }
+                      : { opacity: 0, x: -110, scale: 0.95 }
+                  }
+                  transition={{ type: 'spring', stiffness: 140, damping: 22 }}
+                >
+                  <PixelBlockTile accent="pink" className="px-mosaic-lead">
+                    <p className="px-eyebrow">{copy.about.eyebrow}</p>
+                    <h2 className="px-section-title">{copy.about.title}</h2>
+                    <p className="px-lead-text">{copy.about.lead}</p>
+                    <div className="px-pixel-bar" aria-hidden="true">
+                      {Array.from({ length: 12 }).map((_, i) => (
+                        <span key={i} className="px-bar-cell" />
+                      ))}
+                    </div>
+                  </PixelBlockTile>
+                </motion.div>
 
                 <div className="px-mosaic-pillars">
-                  {copy.about.pillars.map((pillar) => (
-                    <PixelBlockTile
+                  {copy.about.pillars.map((pillar, idx) => (
+                    <motion.div
                       key={pillar.code}
-                      accent={pillar.accent}
-                      className="px-pillar-tile"
+                      initial={false}
+                      animate={
+                        activePage === 1
+                          ? { opacity: 1, x: 0 }
+                          : { opacity: 0, x: 110 }
+                      }
+                      transition={{
+                        type: 'spring',
+                        stiffness: 150,
+                        damping: 22,
+                        delay: activePage === 1 ? 0.08 + idx * 0.09 : 0,
+                      }}
                     >
-                      <div className="px-pillar-head">
-                        <span className="px-pillar-code">{pillar.code}</span>
-                        <PixelGlyph glyph={pillar.glyph} accent={pillar.accent} />
-                      </div>
-                      <h3 className="px-pillar-title">{pillar.title}</h3>
-                      <p className="px-pillar-desc">{pillar.description}</p>
-                    </PixelBlockTile>
+                      <PixelBlockTile accent={pillar.accent} className="px-pillar-tile">
+                        <div className="px-pillar-head">
+                          <span className="px-pillar-code">{pillar.code}</span>
+                          <PixelGlyph glyph={pillar.glyph} accent={pillar.accent} />
+                        </div>
+                        <h3 className="px-pillar-title">{pillar.title}</h3>
+                        <p className="px-pillar-desc">{pillar.description}</p>
+                      </PixelBlockTile>
+                    </motion.div>
                   ))}
                 </div>
 
                 <div className="px-mosaic-metrics">
                   {copy.about.metrics.map((metric, idx) => (
-                    <div
+                    <motion.div
                       key={metric.label}
                       className="px-metric-block"
                       data-accent={idx % 2 === 0 ? 'cyan' : 'pink'}
+                      initial={false}
+                      animate={
+                        activePage === 1
+                          ? { opacity: 1, y: 0 }
+                          : { opacity: 0, y: 46 }
+                      }
+                      transition={{
+                        type: 'spring',
+                        stiffness: 170,
+                        damping: 22,
+                        delay: activePage === 1 ? 0.16 + idx * 0.06 : 0,
+                      }}
                     >
                       <span className="px-metric-label">{metric.label}</span>
                       <strong className="px-metric-value">{metric.value}</strong>
-                    </div>
+                    </motion.div>
                   ))}
                 </div>
-              </motion.div>
+              </div>
             </div>
           </section>
 
-          {/* SCREEN 03 (ORBIT): 2x2 3D ARCHITECTURE STACK BLOCKS */}
+          {/* ===============================================================
+              SCREEN 03 (ORBIT): 4-QUADRANT ORBITAL SATELLITE LAYOUT + RADIAL CONVERGE
+              =============================================================== */}
           <section
             className="px-screen px-screen--stack"
             aria-label={copy.pages[2].label}
             aria-hidden={activePage !== 2}
           >
             <div className="px-screen-inner">
-              <motion.div
-                className="px-signals-layout"
-                initial={false}
-                animate={
-                  activePage === 2
-                    ? { opacity: 1, y: 0 }
-                    : { opacity: 0.2, y: activePage < 2 ? 42 : -42 }
-                }
-                transition={{ type: 'spring', stiffness: 150, damping: 24 }}
-              >
-                <div className="px-signals-head">
-                  <div>
-                    <p className="px-eyebrow">{copy.stack.eyebrow}</p>
-                    <h2 className="px-section-title">{copy.stack.title}</h2>
-                  </div>
-                  <p className="px-signals-sub">{copy.stack.subtitle}</p>
-                </div>
+              <div className="px-orbit-stage">
+                <motion.div
+                  className="px-orbit-header"
+                  initial={false}
+                  animate={
+                    activePage === 2
+                      ? { opacity: 1, scale: 1 }
+                      : { opacity: 0, scale: 0.88 }
+                  }
+                  transition={{ type: 'spring', stiffness: 160, damping: 24 }}
+                >
+                  <p className="px-eyebrow">{copy.stack.eyebrow}</p>
+                  <h2 className="px-section-title">{copy.stack.title}</h2>
+                  <p className="px-orbit-sub">{copy.stack.subtitle}</p>
+                </motion.div>
 
-                <div className="px-stack-grid">
-                  {copy.stack.blocks.map((block) => (
-                    <PixelBlockTile
-                      key={block.code}
-                      accent={block.accent}
-                      className="px-stack-card"
-                    >
-                      <div className="px-signal-top">
-                        <span className="px-signal-code">{block.code}</span>
-                        <span className="px-signal-tag">{block.role}</span>
-                      </div>
-                      <h3 className="px-stack-name">{block.name}</h3>
-                      <p className="px-signal-summary">{block.detail}</p>
-                    </PixelBlockTile>
-                  ))}
+                <div className="px-orbit-quadrants">
+                  {copy.stack.blocks.map((block, idx) => {
+                    const origin = ORBIT_ORIGINS[idx] ?? { x: 0, y: 60 };
+                    return (
+                      <motion.div
+                        key={block.code}
+                        className={`px-orbit-slot px-orbit-slot--${idx}`}
+                        initial={false}
+                        animate={
+                          activePage === 2
+                            ? { opacity: 1, x: 0, y: 0, scale: 1 }
+                            : { opacity: 0, x: origin.x, y: origin.y, scale: 0.86 }
+                        }
+                        transition={{
+                          type: 'spring',
+                          stiffness: 135,
+                          damping: 20,
+                          delay: activePage === 2 ? idx * 0.08 : 0,
+                        }}
+                      >
+                        <PixelBlockTile accent={block.accent} className="px-stack-card">
+                          <div className="px-signal-top">
+                            <span className="px-signal-code">{block.code}</span>
+                            <span className="px-signal-tag">{block.role}</span>
+                          </div>
+                          <h3 className="px-stack-name">{block.name}</h3>
+                          <p className="px-signal-summary">{block.detail}</p>
+                        </PixelBlockTile>
+                      </motion.div>
+                    );
+                  })}
                 </div>
-              </motion.div>
+              </div>
             </div>
           </section>
 
-          {/* SCREEN 04 (WAVE): 3-COL 3D OPTICS SPECIFICATION BLOCKS */}
+          {/* ===============================================================
+              SCREEN 04 (WAVE): DIAGONAL 3D STAIRCASE + WAVE-FLIP CASCADE
+              =============================================================== */}
           <section
             className="px-screen px-screen--optics"
             aria-label={copy.pages[3].label}
             aria-hidden={activePage !== 3}
           >
             <div className="px-screen-inner">
-              <motion.div
-                className="px-signals-layout"
-                initial={false}
-                animate={
-                  activePage === 3
-                    ? { opacity: 1, y: 0 }
-                    : { opacity: 0.2, y: activePage < 3 ? 42 : -42 }
-                }
-                transition={{ type: 'spring', stiffness: 150, damping: 24 }}
-              >
-                <div className="px-signals-head">
+              <div className="px-staircase-layout">
+                <motion.div
+                  className="px-signals-head"
+                  initial={false}
+                  animate={
+                    activePage === 3
+                      ? { opacity: 1, x: 0 }
+                      : { opacity: 0, x: -60 }
+                  }
+                  transition={{ type: 'spring', stiffness: 150, damping: 24 }}
+                >
                   <div>
                     <p className="px-eyebrow">{copy.optics.eyebrow}</p>
                     <h2 className="px-section-title">{copy.optics.title}</h2>
                   </div>
                   <p className="px-signals-sub">{copy.optics.subtitle}</p>
-                </div>
+                </motion.div>
 
-                <div className="px-signals-grid">
-                  {copy.optics.specs.map((spec) => (
-                    <PixelBlockTile
+                <div className="px-staircase-grid">
+                  {copy.optics.specs.map((spec, idx) => (
+                    <motion.div
                       key={spec.code}
-                      accent={spec.accent}
-                      className="px-optics-card"
+                      className={`px-stair-step px-stair-step--${idx}`}
+                      initial={false}
+                      animate={
+                        activePage === 3
+                          ? { opacity: 1, y: 0, rotateX: 0, scale: 1 }
+                          : { opacity: 0, y: 90, rotateX: -28, scale: 0.88 }
+                      }
+                      transition={{
+                        type: 'spring',
+                        stiffness: 130,
+                        damping: 20,
+                        delay: activePage === 3 ? idx * 0.13 : 0,
+                      }}
                     >
-                      <div className="px-signal-top">
-                        <span className="px-signal-code">{spec.code}</span>
-                        <span className="px-signal-tag">{spec.label}</span>
-                      </div>
-                      <p className="px-optics-value">{spec.value}</p>
-                      <p className="px-signal-summary">{spec.note}</p>
-                    </PixelBlockTile>
+                      <PixelBlockTile accent={spec.accent} className="px-optics-card">
+                        <div className="px-signal-top">
+                          <span className="px-signal-code">{spec.code}</span>
+                          <span className="px-signal-tag">{spec.label}</span>
+                        </div>
+                        <p className="px-optics-value">{spec.value}</p>
+                        <p className="px-signal-summary">{spec.note}</p>
+                        <div className="px-spectrum-bar" data-accent={spec.accent} aria-hidden="true" />
+                      </PixelBlockTile>
+                    </motion.div>
                   ))}
                 </div>
-              </motion.div>
+              </div>
             </div>
           </section>
 
-          {/* SCREEN 05 (VORTEX): 3-COL 3D PIXEL-BLOCK HIGHLIGHTS */}
+          {/* ===============================================================
+              SCREEN 05 (VORTEX): EDITORIAL SPLIT + STEPPED PRISM FAN SHUTTER SLIDE
+              =============================================================== */}
           <section
             className="px-screen px-screen--signals"
             aria-label={copy.pages[4].label}
             aria-hidden={activePage !== 4}
           >
             <div className="px-screen-inner">
-              <motion.div
-                className="px-signals-layout"
-                initial={false}
-                animate={
-                  activePage === 4
-                    ? { opacity: 1, y: 0 }
-                    : { opacity: 0.2, y: activePage < 4 ? 42 : -42 }
-                }
-                transition={{ type: 'spring', stiffness: 150, damping: 24 }}
-              >
-                <div className="px-signals-head">
-                  <div>
-                    <p className="px-eyebrow">{copy.highlights.eyebrow}</p>
-                    <h2 className="px-section-title">{copy.highlights.title}</h2>
-                  </div>
+              <div className="px-vortex-split">
+                <motion.div
+                  className="px-vortex-rail"
+                  initial={false}
+                  animate={
+                    activePage === 4
+                      ? { opacity: 1, y: 0 }
+                      : { opacity: 0, y: -56 }
+                  }
+                  transition={{ type: 'spring', stiffness: 150, damping: 24 }}
+                >
+                  <span className="px-giant-index" aria-hidden="true">05</span>
+                  <p className="px-eyebrow">{copy.highlights.eyebrow}</p>
+                  <h2 className="px-section-title">{copy.highlights.title}</h2>
                   <p className="px-signals-sub">{copy.highlights.subtitle}</p>
-                </div>
+                </motion.div>
 
-                <div className="px-signals-grid">
-                  {copy.highlights.items.map((item) => (
-                    <PixelBlockTile
+                <div className="px-vortex-fan">
+                  {copy.highlights.items.map((item, idx) => (
+                    <motion.div
                       key={item.id}
-                      accent={item.accent}
-                      className="px-signal-card"
+                      className={`px-fan-row px-fan-row--${idx}`}
+                      initial={false}
+                      animate={
+                        activePage === 4
+                          ? { opacity: 1, x: 0, skewX: 0 }
+                          : { opacity: 0, x: 150, skewX: -8 }
+                      }
+                      transition={{
+                        type: 'spring',
+                        stiffness: 155,
+                        damping: 22,
+                        delay: activePage === 4 ? idx * 0.11 : 0,
+                      }}
                     >
-                      <div className="px-signal-top">
-                        <span className="px-signal-code">{item.code}</span>
-                        <span className="px-signal-tag">{item.tag}</span>
-                      </div>
-                      <h3 className="px-signal-title">{item.title}</h3>
-                      <p className="px-signal-summary">{item.summary}</p>
-                      <div className="px-signal-matrix" aria-hidden="true">
-                        <span />
-                        <span />
-                        <span />
-                        <span />
-                      </div>
-                    </PixelBlockTile>
+                      <PixelBlockTile accent={item.accent} className="px-fan-card">
+                        <div className="px-fan-meta">
+                          <span className="px-signal-code">{item.code}</span>
+                          <span className="px-signal-tag">{item.tag}</span>
+                        </div>
+                        <div className="px-fan-body">
+                          <h3 className="px-signal-title">{item.title}</h3>
+                          <p className="px-signal-summary">{item.summary}</p>
+                        </div>
+                        <div className="px-signal-matrix" aria-hidden="true">
+                          <span />
+                          <span />
+                          <span />
+                          <span />
+                        </div>
+                      </PixelBlockTile>
+                    </motion.div>
                   ))}
                 </div>
-              </motion.div>
+              </div>
             </div>
           </section>
 
-          {/* SCREEN 06 (ZERO-G): 3D PORTAL OUTRO */}
+          {/* ===============================================================
+              SCREEN 06 (ZERO-G): MONUMENTAL CENTER PORTAL + BURSTING BADGES
+              =============================================================== */}
           <section
             className="px-screen px-screen--outro"
             aria-label={copy.pages[5].label}
             aria-hidden={activePage !== 5}
           >
             <div className="px-screen-inner">
-              <motion.div
-                className="px-outro-wrap"
-                initial={false}
-                animate={
-                  activePage === 5
-                    ? { opacity: 1, y: 0 }
-                    : { opacity: 0.2, y: 48 }
-                }
-                transition={{ type: 'spring', stiffness: 150, damping: 24 }}
-              >
-                <PixelBlockTile accent="pink" className="px-outro-card">
-                  <p className="px-eyebrow">{copy.outro.eyebrow}</p>
-                  <h2 className="px-outro-title">{copy.outro.title}</h2>
-                  <p className="px-lead-text">{copy.outro.lead}</p>
-                  <div className="px-outro-badges">
-                    {copy.outro.badges.map((badge) => (
-                      <span key={badge} className="px-signal-tag">
-                        {badge}
-                      </span>
-                    ))}
-                  </div>
-                </PixelBlockTile>
+              <div className="px-outro-wrap">
+                <motion.div
+                  initial={false}
+                  animate={
+                    activePage === 5
+                      ? { opacity: 1, scale: 1, y: 0 }
+                      : { opacity: 0, scale: 0.78, y: 40 }
+                  }
+                  transition={{ type: 'spring', stiffness: 135, damping: 20 }}
+                >
+                  <PixelBlockTile accent="pink" className="px-outro-card">
+                    <p className="px-eyebrow">{copy.outro.eyebrow}</p>
+                    <h2 className="px-outro-title">{copy.outro.title}</h2>
+                    <p className="px-lead-text">{copy.outro.lead}</p>
+                    <div className="px-outro-badges">
+                      {copy.outro.badges.map((badge, idx) => (
+                        <motion.span
+                          key={badge}
+                          className="px-signal-tag"
+                          initial={false}
+                          animate={
+                            activePage === 5
+                              ? { opacity: 1, scale: 1, y: 0 }
+                              : { opacity: 0, scale: 0.6, y: 24 }
+                          }
+                          transition={{
+                            type: 'spring',
+                            stiffness: 200,
+                            damping: 18,
+                            delay: activePage === 5 ? 0.18 + idx * 0.07 : 0,
+                          }}
+                        >
+                          {badge}
+                        </motion.span>
+                      ))}
+                    </div>
+                  </PixelBlockTile>
+                </motion.div>
 
-                <footer className="px-signal-footer">
+                <motion.footer
+                  className="px-signal-footer"
+                  initial={false}
+                  animate={
+                    activePage === 5
+                      ? { opacity: 1, y: 0 }
+                      : { opacity: 0, y: 36 }
+                  }
+                  transition={{ type: 'spring', stiffness: 160, damping: 22, delay: 0.16 }}
+                >
                   <span className="px-footer-status">
                     <span className="px-hud-dot" aria-hidden="true" />
                     {copy.outro.statusLabel}
@@ -685,8 +827,8 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
                   >
                     ↑ {copy.outro.backToTop}
                   </button>
-                </footer>
-              </motion.div>
+                </motion.footer>
+              </div>
             </div>
           </section>
         </motion.main>
