@@ -1,0 +1,38 @@
+---
+// LX 像素字标：沿用 lx-tui 的 20×14 像素造型，字符即调色板槽位。
+const icon = [
+  '.kkk...kkkkk....kkkk',
+  'kppbk..kccck...kpppk',
+  'kppbk..kbbbk...kppnk',
+  'kppbk..kbbbk..kppnnk',
+  'kppbk..kkbbbbkppnnk.',
+  'kppbk...kbbbkppnnk..',
+  'kppbk....kbkppnnk...',
+  'kppbk....kbkppnk....',
+  'kppbk....kppnnknpk..',
+  'kppbk...kppnnknnpk..',
+  'kppbk..kppnnknnnnpk.',
+  'kppbkppkpppnkk.knnnk',
+  'kbbbbbkpnnkk...knnnk',
+  'kkkkkkkkkkk.....kkkk',
+];
+
+const palette: Record<string, string> = {
+  k: 'var(--lx-ink)',
+  p: 'var(--lx-pink)',
+  n: 'var(--lx-pink-deep)',
+  b: 'var(--lx-sky)',
+  c: 'var(--lx-cyan)',
+  w: 'var(--lx-white)',
+};
+---
+
+<div class="lx-mark" role="img" aria-label="LX 像素字标">
+  {icon.map((row) => (
+    <div class="lx-mark-row">
+      {row.split('').map((ch) => (
+        <span class="lx-pixel" style={palette[ch] ? `--pixel-color: ${palette[ch]}` : undefined} />
+      ))}
+    </div>
+  ))}
+</div>

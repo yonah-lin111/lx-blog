@@ -1,0 +1,71 @@
+---
+import LxMark from '../components/lx/LxMark.astro';
+import '../styles/tokens.css';
+import '../styles/global.css';
+
+const siteName = 'lx blog';
+const description = 'LX 像素主题静态博客，基于 Astro 构建并部署到 GitHub Pages。';
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{siteName}</title>
+  </head>
+  <body>
+    <div class="site-shell">
+      <header class="site-header">
+        <div class="brand">
+          <LxMark />
+          <div class="brand-text">
+            <p class="eyebrow">LX / BLOG</p>
+            <h1>lx blog</h1>
+          </div>
+        </div>
+        <p class="intro">
+          终端像素风个人博客。内容来自 Git，页面由 Astro 静态生成，评论存放在 GitHub Discussions。
+        </p>
+      </header>
+
+      <main class="site-main">
+        <section class="panel" aria-labelledby="first-post-title">
+          <div class="panel-head">
+            <span class="panel-label">POST / 001</span>
+            <span class="panel-date">2026-12-29</span>
+          </div>
+          <h2 id="first-post-title">第一条日志</h2>
+          <p>
+            这是 lx-blog 的第一篇页面：一个最小的 LX 像素主题首页。接下来可以继续接入文章详情、标签归档与 Giscus 评论区。
+          </p>
+          <ul class="tag-list" aria-label="tags">
+            <li>astro</li>
+            <li>github-pages</li>
+            <li>lx</li>
+          </ul>
+        </section>
+
+        <section class="panel panel-muted" aria-labelledby="stack-title">
+          <div class="panel-head">
+            <span class="panel-label">STACK</span>
+            <span class="panel-date">v0.1</span>
+          </div>
+          <h2 id="stack-title">当前骨架</h2>
+          <ul class="plain-list">
+            <li>Astro + MDX 负责静态页面与内容</li>
+            <li>React 仅用于交互岛（评论区）</li>
+            <li>GitHub Actions 构建并发布到 GitHub Pages</li>
+          </ul>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <span>lx-blog / static first</span>
+        <span>2026</span>
+      </footer>
+    </div>
+  </body>
+</html>
