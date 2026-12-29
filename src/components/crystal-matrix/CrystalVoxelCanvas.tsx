@@ -7,7 +7,13 @@ import {
   type LxVoxelCell,
 } from '../../config/lxMatrix';
 
-export type VoxelPhysicsMode = 'monolith' | 'zero-g' | 'wave';
+export type VoxelPhysicsMode =
+  | 'monolith'
+  | 'helix'
+  | 'orbit'
+  | 'wave'
+  | 'vortex'
+  | 'zero-g';
 
 export interface CrystalVoxelCanvasProps {
   mode: VoxelPhysicsMode;
@@ -18,6 +24,12 @@ export interface CrystalVoxelCanvasProps {
 interface VoxelBody {
   home: THREE.Vector3;
   scatter: THREE.Vector3;
+  helixAngle: number;
+  helixY: number;
+  orbitRadius: number;
+  orbitAngle: number;
+  orbitTilt: number;
+  vortexZ: number;
   pos: THREE.Vector3;
   rot: THREE.Euler;
   spin: THREE.Vector3;
@@ -140,6 +152,15 @@ export default function CrystalVoxelCanvas({
     const dummy = new THREE.Object3D();
     const color = new THREE.Color();
 
+    const slotDepthMap: Record<LxVoxelCell['slot'], number> = {
+      k: -3.6,
+      n: -1.4,
+      p: 0.8,
+      b: 2.2,
+      c: 3.8,
+      w: 4.5,
+    };
+
     const bodies: VoxelBody[] = cells.map((cell, idx) => {
       const hx = (cell.x - (LX_GRID_COLS - 1) / 2) * 0.94;
       const hy = ((LX_GRID_ROWS - 1) / 2 - cell.y) * 0.94;
@@ -153,6 +174,21 @@ export default function CrystalVoxelCanvas({
         ((idx % 9) - 4) * 1.45,
       );
 
+      // Helix DNA coordinates
+      const tNorm = idx / Math.max(cells.length - 1, 1);
+      const strandOffset = (idx % 2) * Math.PI;
+      const helixAngle = tNorm * Math.PI * 6 + strandOffset;
+      const helixY = (tNorm - 0.5) * 11.4;
+
+      // Concentric 3D orbital rings
+      const ringIndex = idx % 3;
+      const orbitRadius = 4.2 + ringIndex * 2.4;
+      const orbitAngle = (idx / cells.length) * Math.PI * 2 * (ringIndex + 1);
+      const orbitTilt = (ringIndex - 1) * 0.42;
+
+      // Stratified depth tunnel by color slot
+      const vortexZ = slotDepthMap[cell.slot] ?? 0;
+
       color.set(cell.slot === 'k' ? '#2c2848' : cell.fallbackHex);
       mesh.setColorAt(idx, color);
 
@@ -164,6 +200,12 @@ export default function CrystalVoxelCanvas({
       return {
         home,
         scatter,
+        helixAngle,
+        helixY,
+        orbitRadius,
+        orbitAngle,
+        orbitTilt,
+        vortexZ,
         pos: home.clone(),
         rot: new THREE.Euler(0, 0, 0),
         spin: new THREE.Vector3(
@@ -206,13 +248,28 @@ export default function CrystalVoxelCanvas({
         if (activeMode === 'zero-g') {
           b.pos.copy(b.scatter);
           b.rot.set(b.phase * 0.3, b.phase * 0.45, 0);
+        } else if (activeMode === 'helix') {
+          b.pos.set(
+            Math.cos(b.helixAngle) * 5.2,
+            b.helixY,
+            Math.sin(b.helixAngle) * 4.4,
+          );
+          b.rot.set(0.25, b.helixAngle, 0.15);
+        } else if (activeMode === 'orbit') {
+          const ox = Math.cos(b.orbitAngle) * b.orbitRadius;
+          const oz = Math.sin(b.orbitAngle) * b.orbitRadius;
+          b.pos.set(ox, Math.sin(b.orbitAngle) * b.orbitRadius * 0.42 + b.orbitTilt * 2.2, oz);
+          b.rot.set(b.orbitTilt, b.orbitAngle, 0.2);
+        } else if (activeMode === 'vortex') {
+          b.pos.set(b.home.x * 1.18, b.home.y * 1.12, b.vortexZ);
+          b.rot.set(0.18, -0.24, 0);
         } else if (activeMode === 'wave') {
           b.pos.set(
             b.home.x,
-            b.home.y + Math.sin(b.phase) * 0.35,
-            b.home.z + Math.cos(b.phase) * 1.4,
+            b.home.y + Math.sin(b.phase) * 0.5,
+            b.home.z + Math.cos(b.phase) * 1.8,
           );
-          b.rot.set(Math.sin(b.phase) * 0.28, Math.cos(b.phase) * 0.28, 0);
+          b.rot.set(Math.sin(b.phase) * 0.32, Math.cos(b.phase) * 0.32, 0);
         } else {
           b.pos.copy(b.home);
           b.rot.set(0, 0, 0);
@@ -245,30 +302,60 @@ export default function CrystalVoxelCanvas({
         const b = bodies[i];
         if (activeMode === 'zero-g') {
           target.set(
-            b.scatter.x + Math.sin(t + b.phase) * 0.6,
-            b.scatter.y + Math.cos(t * 0.8 + b.phase) * 0.5,
-            b.scatter.z + Math.sin(t * 0.6 + i) * 0.6,
+            b.scatter.x + Math.sin(t + b.phase) * 0.65,
+            b.scatter.y + Math.cos(t * 0.8 + b.phase) * 0.55,
+            b.scatter.z + Math.sin(t * 0.6 + i) * 0.65,
           );
           b.rot.x += b.spin.x;
           b.rot.y += b.spin.y;
           b.rot.z += b.spin.z * 0.5;
+        } else if (activeMode === 'helix') {
+          const a = b.helixAngle + t * 0.9;
+          target.set(
+            Math.cos(a) * 5.2,
+            b.helixY + Math.sin(t * 1.4 + b.phase) * 0.32,
+            Math.sin(a) * 4.6,
+          );
+          b.rot.x += (0.28 - b.rot.x) * 0.08;
+          b.rot.y += b.spin.y * 1.4;
+          b.rot.z += (0.14 - b.rot.z) * 0.08;
+        } else if (activeMode === 'orbit') {
+          const speed = (i % 3 === 1 ? -0.68 : 0.58) * t;
+          const a = b.orbitAngle + speed;
+          const ox = Math.cos(a) * b.orbitRadius;
+          const oz = Math.sin(a) * b.orbitRadius;
+          const oy = Math.sin(a + b.orbitTilt) * b.orbitRadius * 0.42 + b.orbitTilt * 2.2;
+          target.set(ox, oy, oz);
+          b.rot.x += b.spin.x * 0.8;
+          b.rot.y += b.spin.y * 1.1;
+          b.rot.z += (b.orbitTilt - b.rot.z) * 0.08;
+        } else if (activeMode === 'vortex') {
+          const pulse = 1.15 + Math.sin(t * 1.4 + b.vortexZ * 0.5) * 0.08;
+          target.set(
+            b.home.x * pulse + pointer.x * b.vortexZ * 0.35,
+            b.home.y * pulse + pointer.y * b.vortexZ * 0.25,
+            b.vortexZ + Math.cos(t * 1.3 + b.phase) * 0.55,
+          );
+          b.rot.x += (pointer.y * 0.35 + 0.16 - b.rot.x) * 0.08;
+          b.rot.y += (pointer.x * 0.45 - 0.22 - b.rot.y) * 0.08;
+          b.rot.z += (Math.sin(t + b.vortexZ) * 0.1 - b.rot.z) * 0.08;
         } else if (activeMode === 'wave') {
           target.set(
             b.home.x,
-            b.home.y + Math.sin(t * 1.8 + b.phase) * 0.35,
-            b.home.z + Math.cos(t * 2.1 + b.phase) * 1.4,
+            b.home.y + Math.sin(t * 1.8 + b.phase) * 0.5,
+            b.home.z + Math.cos(t * 2.1 + b.phase) * 1.85,
           );
-          b.rot.x += (Math.sin(t + b.phase) * 0.32 - b.rot.x) * 0.1;
-          b.rot.y += (Math.cos(t + b.phase) * 0.32 - b.rot.y) * 0.1;
+          b.rot.x += (Math.sin(t + b.phase) * 0.36 - b.rot.x) * 0.1;
+          b.rot.y += (Math.cos(t + b.phase) * 0.36 - b.rot.y) * 0.1;
           b.rot.z += (0 - b.rot.z) * 0.1;
         } else {
           const dx = b.home.x - pointer.x * 10;
           const dy = b.home.y - pointer.y * 6;
           const dist = Math.hypot(dx, dy);
-          const lift = pointer.active ? Math.max(0, 1 - dist / 4.2) * 2.2 : 0;
+          const lift = pointer.active ? Math.max(0, 1 - dist / 4.2) * 2.4 : 0;
           target.set(b.home.x, b.home.y, b.home.z + lift);
-          b.rot.x += (lift * 0.22 - b.rot.x) * 0.12;
-          b.rot.y += (lift * 0.28 - b.rot.y) * 0.12;
+          b.rot.x += (lift * 0.24 - b.rot.x) * 0.12;
+          b.rot.y += (lift * 0.3 - b.rot.y) * 0.12;
           b.rot.z += (0 - b.rot.z) * 0.12;
         }
 

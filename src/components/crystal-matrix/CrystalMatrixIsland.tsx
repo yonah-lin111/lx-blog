@@ -30,8 +30,20 @@ export interface CrystalMatrixIslandProps {
   copy: ThemeShowcaseBundle;
 }
 
-const PHYSICS_MODES: readonly VoxelPhysicsMode[] = ['monolith', 'zero-g', 'wave'];
-const PAGE_DEFAULT_MODES: readonly VoxelPhysicsMode[] = ['monolith', 'wave', 'zero-g'];
+const PHYSICS_MODES: readonly VoxelPhysicsMode[] = [
+  'monolith',
+  'helix',
+  'orbit',
+  'wave',
+  'vortex',
+  'zero-g',
+];
+
+const PAGE_MODE_CYCLES: readonly (readonly [VoxelPhysicsMode, VoxelPhysicsMode])[] = [
+  ['monolith', 'vortex'],
+  ['helix', 'wave'],
+  ['orbit', 'zero-g'],
+];
 
 interface PixelBlockTileProps {
   accent?: AccentSlot;
@@ -42,13 +54,13 @@ interface PixelBlockTileProps {
 /** True 3D extruded transparent crystal block card (zero backdrop-filter blur). */
 function PixelBlockTile({ accent = 'cyan', className = '', children }: PixelBlockTileProps) {
   const tileRef = useRef<HTMLDivElement>(null);
-  const rawRotateX = useMotionValue(4);
-  const rawRotateY = useMotionValue(-4);
+  const rawRotateX = useMotionValue(11);
+  const rawRotateY = useMotionValue(-12);
   const rawZ = useMotionValue(0);
 
-  const rotateX = useSpring(rawRotateX, { stiffness: 240, damping: 22, mass: 0.65 });
-  const rotateY = useSpring(rawRotateY, { stiffness: 240, damping: 22, mass: 0.65 });
-  const z = useSpring(rawZ, { stiffness: 260, damping: 24, mass: 0.6 });
+  const rotateX = useSpring(rawRotateX, { stiffness: 220, damping: 20, mass: 0.65 });
+  const rotateY = useSpring(rawRotateY, { stiffness: 220, damping: 20, mass: 0.65 });
+  const z = useSpring(rawZ, { stiffness: 240, damping: 22, mass: 0.6 });
 
   const handlePointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
     const el = tileRef.current;
@@ -59,9 +71,9 @@ function PixelBlockTile({ accent = 'cyan', className = '', children }: PixelBloc
     const px = (e.clientX - rect.left) / rect.width;
     const py = (e.clientY - rect.top) / rect.height;
 
-    rawRotateX.set((0.5 - py) * 18);
-    rawRotateY.set((px - 0.5) * 20);
-    rawZ.set(18);
+    rawRotateX.set((0.5 - py) * 26);
+    rawRotateY.set((px - 0.5) * 28);
+    rawZ.set(36);
 
     el.style.setProperty('--glare-x', `${(px * 100).toFixed(1)}%`);
     el.style.setProperty('--glare-y', `${(py * 100).toFixed(1)}%`);
@@ -69,8 +81,8 @@ function PixelBlockTile({ accent = 'cyan', className = '', children }: PixelBloc
   };
 
   const handlePointerLeave = () => {
-    rawRotateX.set(4);
-    rawRotateY.set(-4);
+    rawRotateX.set(11);
+    rawRotateY.set(-12);
     rawZ.set(0);
     const el = tileRef.current;
     if (el) el.style.setProperty('--glare-opacity', '0');
@@ -85,8 +97,10 @@ function PixelBlockTile({ accent = 'cyan', className = '', children }: PixelBloc
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
     >
-      {/* 3D extruded crystal prism faces */}
+      {/* 3D floating cast shadow + 3-layer crystal planes + 4 extruded walls */}
+      <span className="px-slab-shadow" aria-hidden="true" />
       <span className="px-slab-back" aria-hidden="true" />
+      <span className="px-slab-mid" aria-hidden="true" />
       <span className="px-slab-edge px-slab-edge--bottom" aria-hidden="true" />
       <span className="px-slab-edge px-slab-edge--right" aria-hidden="true" />
       <span className="px-slab-edge px-slab-edge--left" aria-hidden="true" />
@@ -137,13 +151,12 @@ function PixelGlyph({ glyph, accent }: { glyph: readonly string[]; accent: Accen
 
 export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) {
   const [activePage, setActivePage] = useState(0);
-  const [manualMode, setManualMode] = useState<VoxelPhysicsMode | null>(null);
+  const [activeMode, setActiveMode] = useState<VoxelPhysicsMode>('monolith');
 
+  const pageVisitsRef = useRef<number[]>([1, 0, 0]);
   const lockUntilRef = useRef(0);
   const touchStartYRef = useRef<number | null>(null);
   const voxelCount = useMemo(() => getLxVoxelCells().length, []);
-
-  const activeMode = manualMode ?? PAGE_DEFAULT_MODES[activePage] ?? 'monolith';
 
   // Continuous spring page progress driving all parallax layers simultaneously
   const rawPage = useMotionValue(0);
@@ -168,41 +181,55 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
   const floorParallaxY = useTransform(smoothPage, [0, 2], ['0vh', '16vh']);
   const clusterFastY = useTransform(smoothPage, [0, 2], ['0vh', '-36vh']);
   const clusterNegY = useTransform(smoothPage, [0, 2], ['-8vh', '24vh']);
-  const stageParallaxY = useTransform(smoothPage, [0, 1, 2], ['0vh', '-14vh', '-24vh']);
-  const stageScale = useTransform(smoothPage, [0, 1, 2], [1, 0.88, 0.8]);
-  const stageOpacity = useTransform(smoothPage, [0, 1, 2], [1, 0.42, 0.34]);
+  const stageParallaxY = useTransform(smoothPage, [0, 1, 2], ['0vh', '-12vh', '-20vh']);
+  const stageScale = useTransform(smoothPage, [0, 1, 2], [1, 0.92, 0.86]);
+  const stageOpacity = useTransform(smoothPage, [0, 1, 2], [1, 0.56, 0.48]);
   const deckY = useTransform(smoothPage, (v) => `${-v * 100}dvh`);
 
-  const goToPage = useCallback((nextIndex: number) => {
-    const clamped = Math.max(0, Math.min(PAGE_COUNT - 1, nextIndex));
-    setActivePage((prev) => {
-      if (prev === clamped) return prev;
-      lockUntilRef.current = Date.now() + WHEEL_LOCK_MS;
-      return clamped;
-    });
+  const morphLogoForPage = useCallback((pageIdx: number) => {
+    const cycle = PAGE_MODE_CYCLES[pageIdx] ?? PAGE_MODE_CYCLES[0];
+    const visitCount = pageVisitsRef.current[pageIdx] ?? 0;
+    pageVisitsRef.current[pageIdx] = visitCount + 1;
+    setActiveMode(cycle[visitCount % cycle.length]);
   }, []);
 
-  const stepPage = useCallback((direction: PageDirection) => {
-    if (direction === 0) return;
-    const now = Date.now();
-    if (now < lockUntilRef.current) return;
+  const goToPage = useCallback(
+    (nextIndex: number) => {
+      const clamped = Math.max(0, Math.min(PAGE_COUNT - 1, nextIndex));
+      setActivePage((prev) => {
+        if (prev === clamped) return prev;
+        lockUntilRef.current = Date.now() + WHEEL_LOCK_MS;
+        morphLogoForPage(clamped);
+        return clamped;
+      });
+    },
+    [morphLogoForPage],
+  );
 
-    setActivePage((prev) => {
-      const next = resolveNextPage(prev, direction, PAGE_COUNT);
-      if (next !== prev) {
-        lockUntilRef.current = now + WHEEL_LOCK_MS;
-      }
-      return next;
-    });
-  }, []);
+  const stepPage = useCallback(
+    (direction: PageDirection) => {
+      if (direction === 0) return;
+      const now = Date.now();
+      if (now < lockUntilRef.current) return;
+
+      setActivePage((prev) => {
+        const next = resolveNextPage(prev, direction, PAGE_COUNT);
+        if (next !== prev) {
+          lockUntilRef.current = now + WHEEL_LOCK_MS;
+          morphLogoForPage(next);
+        }
+        return next;
+      });
+    },
+    [morphLogoForPage],
+  );
 
   const cycleMode = useCallback(() => {
-    setManualMode((prev) => {
-      const current = prev ?? PAGE_DEFAULT_MODES[activePage] ?? 'monolith';
-      const idx = PHYSICS_MODES.indexOf(current);
+    setActiveMode((prev) => {
+      const idx = PHYSICS_MODES.indexOf(prev);
       return PHYSICS_MODES[(idx + 1) % PHYSICS_MODES.length];
     });
-  }, [activePage]);
+  }, []);
 
   // Global 3D camera pointer orbit + single-wheel snap + keyboard + touch swipe
   useEffect(() => {
@@ -269,8 +296,11 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
 
   const modeLabels: Record<VoxelPhysicsMode, string> = {
     monolith: copy.themeUi.crystalMatrix.modeMonolith,
-    'zero-g': copy.themeUi.crystalMatrix.modeZeroG,
+    helix: copy.themeUi.crystalMatrix.modeHelix,
+    orbit: copy.themeUi.crystalMatrix.modeOrbit,
     wave: copy.themeUi.crystalMatrix.modeWave,
+    vortex: copy.themeUi.crystalMatrix.modeVortex,
+    'zero-g': copy.themeUi.crystalMatrix.modeZeroG,
   };
 
   return (
@@ -350,7 +380,7 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
                 type="button"
                 className="px-mode-btn"
                 aria-pressed={activeMode === item}
-                onClick={() => setManualMode(item)}
+                onClick={() => setActiveMode(item)}
               >
                 {modeLabels[item]}
               </button>

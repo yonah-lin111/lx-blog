@@ -49,8 +49,11 @@ export interface ThemeShowcaseBundle {
   themeUi: {
     crystalMatrix: {
       modeMonolith: string;
-      modeZeroG: string;
+      modeHelix: string;
+      modeOrbit: string;
       modeWave: string;
+      modeVortex: string;
+      modeZeroG: string;
       clickHint: string;
       voxelCountLabel: string;
     };
@@ -141,8 +144,11 @@ const showcaseByLocale: Record<Locale, ThemeShowcaseBundle> = {
     themeUi: {
       crystalMatrix: {
         modeMonolith: 'MONOLITH',
-        modeZeroG: 'ZERO-G',
+        modeHelix: 'HELIX',
+        modeOrbit: 'ORBIT',
         modeWave: 'WAVE',
+        modeVortex: 'VORTEX',
+        modeZeroG: 'ZERO-G',
         clickHint: 'CLICK 3D MONOLITH OR PRESS SPACE TO TRANSFORM',
         voxelCountLabel: 'VOXELS',
       },
@@ -230,9 +236,12 @@ const showcaseByLocale: Record<Locale, ThemeShowcaseBundle> = {
     },
     themeUi: {
       crystalMatrix: {
-        modeMonolith: '完整体素碑',
-        modeZeroG: '失重爆散',
-        modeWave: '立体潮汐',
+        modeMonolith: '体素碑',
+        modeHelix: '双螺旋',
+        modeOrbit: '星环',
+        modeWave: '潮汐',
+        modeVortex: '棱镜层',
+        modeZeroG: '爆散',
         clickHint: '点击 3D 体素碑或按空格键切换物理形态',
         voxelCountLabel: '体素数',
       },

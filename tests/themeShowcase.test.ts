@@ -45,6 +45,16 @@ describe('i18n helpers and Crystal Matrix homepage parity', () => {
     }
 
     expect(en.themeUi.crystalMatrix.modeMonolith).toBeTruthy();
+    expect(en.themeUi.crystalMatrix.modeHelix).toBeTruthy();
+    expect(en.themeUi.crystalMatrix.modeOrbit).toBeTruthy();
+    expect(en.themeUi.crystalMatrix.modeWave).toBeTruthy();
+    expect(en.themeUi.crystalMatrix.modeVortex).toBeTruthy();
+    expect(en.themeUi.crystalMatrix.modeZeroG).toBeTruthy();
     expect(zh.themeUi.crystalMatrix.modeMonolith).toBeTruthy();
+    expect(zh.themeUi.crystalMatrix.modeHelix).toBeTruthy();
+    expect(zh.themeUi.crystalMatrix.modeOrbit).toBeTruthy();
+    expect(zh.themeUi.crystalMatrix.modeWave).toBeTruthy();
+    expect(zh.themeUi.crystalMatrix.modeVortex).toBeTruthy();
+    expect(zh.themeUi.crystalMatrix.modeZeroG).toBeTruthy();
   });
 });
