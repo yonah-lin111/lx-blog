@@ -1,0 +1,34 @@
+---
+import '../../../styles/themes/crystal-matrix.css';
+import ThemePreviewLayout from '../../../layouts/ThemePreviewLayout.astro';
+import CrystalMatrixIsland from '../../../components/themes/crystal-matrix/CrystalMatrixIsland';
+import { getThemeShowcase } from '../../../config/themeShowcase';
+
+const locale = 'zh' as const;
+const showcase = getThemeShowcase(locale);
+const theme = showcase.themes.find((item) => item.id === 'crystal-matrix')!;
+---
+
+<ThemePreviewLayout
+  locale={locale}
+  themeId="crystal-matrix"
+  currentPath="/themes/crystal-matrix/"
+  title={`${theme.name} — ${showcase.gallery.eyebrow}`}
+  description={theme.summary}
+>
+  <CrystalMatrixIsland client:only="react" copy={showcase} />
+  <noscript>
+    <main class="crystal-noscript">
+      <p>{showcase.hero.eyebrow}</p>
+      <h1>{showcase.hero.headline}</h1>
+      <p>{showcase.hero.subline}</p>
+      <ul>
+        {showcase.posts.map((post) => (
+          <li>
+            <strong>{post.code}</strong> — {post.title} ({post.date})
+          </li>
+        ))}
+      </ul>
+    </main>
+  </noscript>
+</ThemePreviewLayout>
