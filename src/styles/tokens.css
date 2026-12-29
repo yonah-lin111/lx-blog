@@ -1,22 +1,40 @@
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
+
+  /* LX 品牌像素核心色（沿用 lx-tui 20×14 字标粉-青基因） */
   --lx-ink: #1a1a2e;
-  --lx-muted: #8a8699;
-  --lx-paper: #faf8f5;
-  --lx-surface: #ffffff;
-  --lx-border: #d9d4cc;
+  --lx-muted: #a9a3be;
+  --lx-paper: #07060f;
+  --lx-surface: rgba(20, 18, 38, 0.52);
+  --lx-border: rgba(255, 255, 255, 0.12);
   --lx-pink: #e8a6c4;
   --lx-pink-deep: #b85a8a;
   --lx-sky: #8fc7e8;
   --lx-cyan: #7cc4fa;
   --lx-white: #ffffff;
 
+  /* LX Crystal Matrix（3D 玻璃体素像素主题）空间材质令牌 */
+  --cm-bg: #07060f;
+  --cm-bg-elevated: rgba(18, 16, 34, 0.62);
+  --cm-bg-glass: rgba(20, 18, 38, 0.52);
+  --cm-bg-glass-strong: rgba(24, 21, 46, 0.78);
+  --cm-text: #f4f1fb;
+  --cm-text-muted: #a9a3be;
+  --cm-border: rgba(255, 255, 255, 0.12);
+  --cm-border-strong: rgba(255, 255, 255, 0.22);
+  --cm-pink: var(--lx-pink);
+  --cm-pink-deep: var(--lx-pink-deep);
+  --cm-cyan: var(--lx-cyan);
+  --cm-sky: var(--lx-sky);
+  --cm-shadow: 0 24px 64px rgba(2, 2, 10, 0.56);
+
   /* 正文字体：优先系统无衬线，Windows 使用 Segoe UI / Microsoft YaHei。 */
   --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
     'Helvetica Neue', Arial, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  /* 等宽字体仅用于代码、标签与元信息，保留终端像素风辨识度。 */
+  /* 等宽字体仅用于代码、标签、HUD 与元信息，保留终端像素风辨识度。 */
   --font-mono: ui-monospace, 'SFMono-Regular', 'SF Mono', 'Cascadia Mono', 'Cascadia Code',
     Consolas, 'Liberation Mono', 'Courier New', monospace;
+
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -24,19 +42,4 @@
   --space-6: 24px;
   --space-8: 32px;
   --radius-sm: 2px;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --lx-ink: #ece8f2;
-    --lx-muted: #a29aa8;
-    --lx-paper: #17151e;
-    --lx-surface: #211e2b;
-    --lx-border: #3b3547;
-    --lx-pink: #d98bb0;
-    --lx-pink-deep: #e9a9c8;
-    --lx-sky: #7ab6d8;
-    --lx-cyan: #69b8ec;
-    --lx-white: #ffffff;
-  }
 }

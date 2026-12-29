@@ -1,7 +1,6 @@
 ---
-import LxMark from '../components/lx/LxMark.astro';
 import '../styles/tokens.css';
-import '../styles/global.css';
+import '../styles/crystal-matrix.css';
 import {
   getCopy,
   htmlLang,
@@ -30,48 +29,27 @@ const pageDescription = description ?? copy.description;
 ---
 
 <!doctype html>
-<html lang={htmlLang[locale]}>
+<html lang={htmlLang[locale]} data-theme="crystal-matrix">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={pageDescription} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{pageTitle}</title>
+    <slot name="head" />
   </head>
   <body>
-    <div class="site-shell">
-      <header class="site-header">
-        <div class="header-top">
-          <div class="brand">
-            <LxMark label={copy.brandLabel} />
-            <div class="brand-text">
-              <p class="eyebrow">{copy.eyebrow}</p>
-              <h1>{copy.siteName}</h1>
-            </div>
-          </div>
-          <nav class="language-switch" aria-label={copy.languageLabel}>
-            {locales.map((item) => (
-              <a
-                href={localePath(item, currentPath)}
-                hreflang={item}
-                aria-current={item === locale ? 'page' : undefined}
-              >
-                {languageNames[item]}
-              </a>
-            ))}
-          </nav>
-        </div>
-        <p class="intro">{copy.intro}</p>
-      </header>
-
-      <main class="site-main">
-        <slot />
-      </main>
-
-      <footer class="site-footer">
-        <span>{copy.footerLeft}</span>
-        <span>{copy.footerRight}</span>
-      </footer>
-    </div>
+    <nav class="crystal-lang-switch" aria-label={copy.languageLabel}>
+      {locales.map((item) => (
+        <a
+          href={localePath(item, currentPath)}
+          hreflang={item}
+          aria-current={item === locale ? 'page' : undefined}
+        >
+          {languageNames[item]}
+        </a>
+      ))}
+    </nav>
+    <slot />
   </body>
 </html>

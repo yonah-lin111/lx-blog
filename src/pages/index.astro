@@ -1,9 +1,27 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import LegacyHomePanels from '../components/lx/LegacyHomePanels.astro';
+import CrystalMatrixIsland from '../components/crystal-matrix/CrystalMatrixIsland';
 import { defaultLocale } from '../config/i18n';
+import { getThemeShowcase } from '../config/themeShowcase';
+
+const locale = defaultLocale;
+const showcase = getThemeShowcase(locale);
 ---
 
-<BaseLayout locale={defaultLocale}>
-  <LegacyHomePanels locale={defaultLocale} />
+<BaseLayout locale={locale} currentPath="/">
+  <CrystalMatrixIsland client:only="react" copy={showcase} />
+  <noscript>
+    <main class="crystal-noscript">
+      <p>{showcase.hero.eyebrow}</p>
+      <h1>{showcase.hero.headline}</h1>
+      <p>{showcase.hero.subline}</p>
+      <ul>
+        {showcase.posts.map((post) => (
+          <li>
+            <strong>{post.code}</strong> — {post.title} ({post.date})
+          </li>
+        ))}
+      </ul>
+    </main>
+  </noscript>
 </BaseLayout>

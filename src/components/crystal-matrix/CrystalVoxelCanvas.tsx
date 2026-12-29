@@ -5,7 +5,7 @@ import {
   LX_GRID_COLS,
   LX_GRID_ROWS,
   type LxVoxelCell,
-} from '../../../config/lxMatrix';
+} from '../../config/lxMatrix';
 
 export type VoxelPhysicsMode = 'monolith' | 'zero-g' | 'wave';
 

@@ -6,12 +6,12 @@ import {
   useMotionValue,
   useSpring,
 } from 'motion/react';
-import { getLxVoxelCells } from '../../../config/lxMatrix';
+import { getLxVoxelCells } from '../../config/lxMatrix';
 import type {
   ShowcaseCategory,
   ShowcasePost,
   ThemeShowcaseBundle,
-} from '../../../config/themeShowcase';
+} from '../../config/themeShowcase';
 import CrystalVoxelCanvas, { type VoxelPhysicsMode } from './CrystalVoxelCanvas';
 
 export interface CrystalMatrixIslandProps {
