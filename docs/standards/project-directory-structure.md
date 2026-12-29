@@ -26,6 +26,7 @@ lx-blog/
     content.config.ts           content collections 与 Zod schema
     config/
       site.ts                   站点元数据与 Giscus 配置读取
+      i18n.ts                   语言集合、界面文案与本地化路径
     content/
       blog/                     文章 Markdown/MDX（唯一内容源）
         _template.md            新建文章骨架
@@ -42,7 +43,9 @@ lx-blog/
       BaseLayout.astro          站点公共壳与 SEO 基础元信息
       PostLayout.astro          文章页布局，挂载 Comments
     pages/
-      index.astro               首页（文章列表）
+      index.astro               首页（英语，默认语言）
+      zh/
+        index.astro             中文首页（/zh/）
       posts/[...slug].astro     文章详情页
       tags/[tag].astro          标签归档页
       rss.xml.ts                RSS 输出

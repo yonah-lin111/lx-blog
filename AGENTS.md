@@ -15,8 +15,10 @@
 - 保留 `src/` 目录边界：`layouts/` 只做页面壳与 SEO 元信息，`components/` 只做可复用 UI，`lib/` 只做数据查询与解析，`pages/` 只做路由与页面组装；禁止在布局里堆业务逻辑。
 - 评论区使用 `@giscus/react`，只能在浏览器侧挂载（`client:only="react"`）；Giscus 数据存 GitHub Discussions，不写入仓库文件，禁止用 agent 修改讨论正文或绕过人工审核自动公开发布。
 - 项目主题为 **LX 像素风格**：颜色、字体、间距只从 `src/styles/tokens.css` 与 `docs/standards/design-system.md` 取用，禁止在组件里写死色值或引入其他主题。
+- 多语言：默认语言为英语，首页位于 `/`；中文位于 `/zh/`。界面文案集中在 `src/config/i18n.ts`，一个页面只通过 `BaseLayout` 的 `locale` 渲染对应语言，禁止在组件里混写中英文。
 - 文案与内容语言跟随用户输入语言；代码标识符、配置键、目录名使用英文稳定值；仓库文档使用简体中文。
 - 修改内容后至少运行：`pnpm check` 与 `pnpm build`；只针对受影响页面或字段做手工核对。
+- 本地局域网预览使用 `pnpm dev:lan`（`astro dev --host`，监听所有地址）；该模式仅供开发联调，禁止用于生产环境。
 - 不把草稿当成秘密：公开仓库中的 `draft: true` 文件仍可被直接读取，敏感信息不得放进公开仓库。
 - 以上文档是项目规范的唯一来源；若与上级指令冲突，以上级指令为准。
 

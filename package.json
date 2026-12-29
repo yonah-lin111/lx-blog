@@ -6,6 +6,7 @@
   "packageManager": "pnpm@10.34.5",
   "scripts": {
     "dev": "astro dev",
+    "dev:lan": "astro dev --host",
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",

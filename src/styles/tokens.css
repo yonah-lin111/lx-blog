@@ -11,7 +11,9 @@
   --lx-cyan: #7cc4fa;
   --lx-white: #ffffff;
 
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* 字体栈：Windows 优先 Cascadia Mono / Consolas，macOS 优先 SF Mono / Menlo，最后回退到通用等宽字体。 */
+  --font-mono: 'SFMono-Regular', 'SF Mono', 'Cascadia Mono', 'Cascadia Code', Consolas,
+    'Liberation Mono', 'Courier New', 'PingFang SC', 'Microsoft YaHei', monospace;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;

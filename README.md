@@ -11,6 +11,7 @@
 ```bash
 pnpm install
 pnpm dev      # 本地开发 http://localhost:4321/
+pnpm dev:lan  # 局域网访问：监听所有地址并打印 Network URL
 pnpm build    # 构建到 dist/
 pnpm preview  # 预览构建结果
 pnpm check    # Astro / TypeScript 类型检查

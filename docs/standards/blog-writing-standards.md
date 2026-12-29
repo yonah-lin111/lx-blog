@@ -29,6 +29,7 @@
 
 ## 内容与数据
 
+- 多语言界面文案集中在 `src/config/i18n.ts`；默认语言为英语（`/`），中文使用 `/zh/` 前缀。
 - 文章 frontmatter 必须满足 `src/content.config.ts` 的 Zod schema；新增字段时同步更新 schema 与模板。
 - 页面只通过 `src/lib/posts.ts` 查询文章；列表页、标签页、RSS、相邻文章导航必须共用同一过滤口径，防止草稿从入口泄露。
 - 草稿过滤使用 `import.meta.env.PROD` 判断：开发环境可见，生产构建隐藏；不得只在一个页面过滤。

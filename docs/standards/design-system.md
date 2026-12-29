@@ -57,10 +57,18 @@ kkkkkkkkkkk.....kkkk
 
 ## 字体与排版
 
-- 正文字体：系统等宽栈（`ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`）；标题可使用同一栈加粗。
+- 正文字体：系统等宽栈，必须兼顾 Windows / macOS / Linux，不依赖外链字体或额外字体包：
+
+  `--font-mono: 'SFMono-Regular', 'SF Mono', 'Cascadia Mono', 'Cascadia Code', Consolas, 'Liberation Mono', 'Courier New', 'PingFang SC', 'Microsoft YaHei', monospace`
+
+  - Windows 优先 `Cascadia Mono` / `Cascadia Code` / `Consolas`，缺字时回退 `Microsoft YaHei` 覆盖中文。
+  - macOS 优先 `SFMono-Regular` / `SF Mono`。
+  - Linux 回退 `Liberation Mono` / `Courier New` / 通用 `monospace`。
+- 字体令牌只定义在 `src/styles/tokens.css` 的 `--font-mono`，组件禁止另写 `font-family` 栈。
 - 字号：正文 `16px`，行高 `1.75`；标题按 `h1` 2rem、`h2` 1.5rem、`h3` 1.25rem 递减；元信息 `0.875rem`。
 - 行宽：正文最大 `72ch`；代码块与图片不超过内容列宽。
 - 中英文混排遵循浏览器默认字距，不使用全角空格填充对齐。
+- 字体必须选择系统实际存在或内置回退的字体，不允许使用未打包的 `@font-face` 远程字体。
 
 ## 布局与组件
 

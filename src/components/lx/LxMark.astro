@@ -1,5 +1,11 @@
 ---
 // LX 像素字标：沿用 lx-tui 的 20×14 像素造型，字符即调色板槽位。
+interface Props {
+  label?: string;
+}
+
+const { label = 'LX pixel mark' } = Astro.props;
+
 const icon = [
   '.kkk...kkkkk....kkkk',
   'kppbk..kccck...kpppk',
@@ -27,7 +33,7 @@ const palette: Record<string, string> = {
 };
 ---
 
-<div class="lx-mark" role="img" aria-label="LX 像素字标">
+<div class="lx-mark" role="img" aria-label={label}>
   {icon.map((row) => (
     <div class="lx-mark-row">
       {row.split('').map((ch) => (
