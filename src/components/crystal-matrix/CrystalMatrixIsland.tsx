@@ -426,77 +426,101 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
         {/* Stratum 3: Full-Viewport 6-Screen Snap Deck (6 Distinct Architectural Layouts & Animations) */}
         <motion.main className="px-deck" style={{ y: deckY }}>
           {/* ===============================================================
-              SCREEN 01 (MONOLITH): OPEN-CANVAS SPATIAL HERO (NO OUTER BOX)
+              SCREEN 01 (MONOLITH): DEEP-SPACE MONUMENTAL RADIAL STAGE
               =============================================================== */}
           <section
             className="px-screen px-screen--hero"
             aria-label={copy.pages[0].label}
             aria-hidden={activePage !== 0}
           >
-            <div className="px-hero-open">
-              <motion.div
-                className="px-hero-copy-wrap"
-                initial={false}
-                animate={
-                  activePage === 0
-                    ? { opacity: 1, y: 0, scale: 1 }
-                    : { opacity: 0.12, y: 40, scale: 0.94 }
-                }
-                transition={{ type: 'spring', stiffness: 150, damping: 22 }}
-              >
-                <PixelBlockTile accent="pink" className="px-hero-copy-block">
-                  <p className="px-eyebrow">{copy.hero.eyebrow}</p>
-                  <h1 className="px-headline">{copy.hero.headline}</h1>
-                  <p className="px-subline">{copy.hero.subline}</p>
-                </PixelBlockTile>
-              </motion.div>
+            {/* Deep-space giant outlined typography & 3D holographic pedestal rings */}
+            <div className="px-hero-monolith-bg" aria-hidden="true">
+              <span className="px-hero-watermark">CRYSTAL</span>
+            </div>
+            <div className="px-hero-pedestal" aria-hidden="true">
+              <span className="px-pedestal-ring px-pedestal-ring--outer" />
+              <span className="px-pedestal-ring px-pedestal-ring--inner" />
+              <span className="px-pedestal-core" />
+            </div>
 
+            <div className="px-hero-stage-grid">
+              {/* Top-left floating spatial telemetry anchor */}
               <motion.div
-                className="px-hero-center-cue"
-                initial={false}
-                animate={
-                  activePage === 0
-                    ? { opacity: 1, y: 0 }
-                    : { opacity: 0, y: 24 }
-                }
-                transition={{ type: 'spring', stiffness: 160, damping: 22, delay: 0.05 }}
-              >
-                <button
-                  type="button"
-                  className="px-scroll-cue"
-                  onClick={() => goToPage(1)}
-                >
-                  <span className="px-scroll-blocks" aria-hidden="true">
-                    <span />
-                    <span />
-                    <span />
-                  </span>
-                  <span>{copy.hero.scrollCue}</span>
-                  <span className="px-scroll-arrow" aria-hidden="true">
-                    ↓
-                  </span>
-                </button>
-              </motion.div>
-
-              <motion.div
-                className="px-hero-telemetry-wrap"
+                className="px-hero-coord"
                 initial={false}
                 animate={
                   activePage === 0
                     ? { opacity: 1, x: 0 }
-                    : { opacity: 0.1, x: 40 }
+                    : { opacity: 0, x: -48 }
                 }
-                transition={{ type: 'spring', stiffness: 150, damping: 22, delay: 0.08 }}
+                transition={{ type: 'spring', stiffness: 150, damping: 24 }}
               >
-                <PixelBlockTile accent="cyan" className="px-hero-telemetry-card">
+                <span className="px-coord-code">01 // MONOLITH STAGE</span>
+                <span className="px-coord-meta">
+                  20×14 MATRIX · {voxelCount} {copy.themeUi.crystalMatrix.voxelCountLabel}
+                </span>
+                <span className="px-coord-eq" aria-hidden="true">
+                  <span />
+                  <span />
+                  <span />
+                  <span />
+                  <span />
+                </span>
+              </motion.div>
+
+              {/* Bottom-left open monumental gradient manifesto (no cramped box) */}
+              <motion.div
+                className="px-hero-manifesto"
+                initial={false}
+                animate={
+                  activePage === 0
+                    ? { opacity: 1, y: 0 }
+                    : { opacity: 0, y: 56 }
+                }
+                transition={{ type: 'spring', stiffness: 135, damping: 22 }}
+              >
+                <span className="px-manifesto-laser" aria-hidden="true" />
+                <div className="px-manifesto-body">
+                  <p className="px-eyebrow">{copy.hero.eyebrow}</p>
+                  <h1 className="px-monument-headline">{copy.hero.headline}</h1>
+                  <p className="px-monument-subline">{copy.hero.subline}</p>
+                </div>
+              </motion.div>
+
+              {/* Bottom-right sculptural 3D extruded crystal launch module */}
+              <motion.div
+                className="px-hero-launch-wrap"
+                initial={false}
+                animate={
+                  activePage === 0
+                    ? { opacity: 1, x: 0, scale: 1 }
+                    : { opacity: 0, x: 72, scale: 0.92 }
+                }
+                transition={{ type: 'spring', stiffness: 145, damping: 22, delay: 0.08 }}
+              >
+                <PixelBlockTile accent="pink" className="px-hero-launch-card">
                   <div className="px-signal-top">
                     <span className="px-signal-code">01 / 06</span>
                     <span className="px-signal-tag">{modeLabels[activeMode]}</span>
                   </div>
-                  <p className="px-hero-voxel-stat">
-                    <strong>{voxelCount}</strong> {copy.themeUi.crystalMatrix.voxelCountLabel}
+                  <p className="px-stage-hint px-stage-hint--left">
+                    {copy.themeUi.crystalMatrix.clickHint}
                   </p>
-                  <p className="px-stage-hint">{copy.themeUi.crystalMatrix.clickHint}</p>
+                  <button
+                    type="button"
+                    className="px-launch-btn"
+                    onClick={() => goToPage(1)}
+                  >
+                    <span className="px-scroll-blocks" aria-hidden="true">
+                      <span />
+                      <span />
+                      <span />
+                    </span>
+                    <span>{copy.hero.scrollCue}</span>
+                    <span className="px-scroll-arrow" aria-hidden="true">
+                      ↓
+                    </span>
+                  </button>
                 </PixelBlockTile>
               </motion.div>
             </div>

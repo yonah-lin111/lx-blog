@@ -285,8 +285,10 @@ input {
 
 .crystal-voxel-stage {
   position: relative;
-  width: 100vw;
-  height: 100dvh;
+  width: 96vw;
+  height: 88vh;
+  max-width: 100vw;
+  max-height: 100vh;
   cursor: pointer;
   outline: none;
 }
@@ -542,8 +544,9 @@ input {
 }
 
 .px-screen--hero {
-  align-items: flex-end;
-  padding-bottom: 34px;
+  position: relative;
+  align-items: stretch;
+  padding: 86px 88px 36px 36px;
 }
 
 .px-screen-inner {
@@ -552,53 +555,287 @@ input {
   perspective: 1300px;
 }
 
-/* Screen 01: Open-Canvas Spatial Hero (no outer box frame) */
-.px-hero-open {
-  width: min(1220px, 100%);
+/* Screen 01: Deep-Space Monumental Radial Stage */
+.px-hero-monolith-bg {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.px-hero-watermark {
+  font-family: var(--font-mono);
+  font-size: min(13vw, 20vh);
+  max-width: 92vw;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(124, 196, 250, 0.14);
+  user-select: none;
+  transform: translateY(-6vh);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 15%, transparent 92%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 15%, transparent 92%);
+}
+
+/* 3D tilted holographic pedestal rings hovering beneath the 3D LX Monolith */
+.px-hero-pedestal {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  width: min(64vw, 64vh);
+  height: min(64vw, 64vh);
+  transform: translate(-50%, -50%) rotateX(72deg);
+  transform-style: preserve-3d;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.px-pedestal-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px dashed rgba(124, 196, 250, 0.32);
+  box-shadow:
+    inset 0 0 40px rgba(124, 196, 250, 0.08),
+    0 0 28px rgba(232, 166, 196, 0.12);
+}
+
+.px-pedestal-ring--outer {
+  animation: px-ring-spin 34s linear infinite;
+}
+
+.px-pedestal-ring--inner {
+  inset: 16%;
+  border-style: solid;
+  border-color: rgba(232, 166, 196, 0.34);
+  border-left-color: transparent;
+  border-right-color: transparent;
+  animation: px-ring-spin 22s linear infinite reverse;
+}
+
+.px-pedestal-core {
+  position: absolute;
+  inset: 34%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(232, 166, 196, 0.24) 0%,
+    rgba(124, 196, 250, 0.12) 45%,
+    transparent 72%
+  );
+}
+
+@keyframes px-ring-spin {
+  from {
+    transform: rotateZ(0deg);
+  }
+  to {
+    transform: rotateZ(360deg);
+  }
+}
+
+.px-hero-stage-grid {
+  position: relative;
+  z-index: 2;
+  width: min(1240px, 100%);
+  height: 100%;
+  margin: 0 auto;
   display: grid;
-  grid-template-columns: minmax(320px, 1.35fr) auto minmax(240px, 0.85fr);
+  grid-template-columns: minmax(340px, 1.45fr) minmax(260px, 0.78fr);
+  grid-template-rows: auto 1fr auto;
   align-items: end;
-  gap: 28px;
+  gap: 24px 36px;
   pointer-events: none;
 }
 
-.px-hero-copy-wrap,
-.px-hero-center-cue,
-.px-hero-telemetry-wrap {
+/* Top-left floating spatial coordinate anchor */
+.px-hero-coord {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-left: 14px;
+  border-left: 2px solid var(--cm-cyan);
+  font-family: var(--font-mono);
   pointer-events: auto;
 }
 
-.px-hero-copy-block {
-  padding: 22px 26px;
+.px-coord-code {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--cm-cyan);
 }
 
-.px-hero-center-cue {
-  display: flex;
-  justify-content: center;
-  padding-bottom: 6px;
-}
-
-.px-hero-telemetry-card {
-  --block-depth: 12px;
-  padding: 18px 20px;
-}
-
-.px-hero-telemetry-card .px-tile-inner {
-  gap: 10px;
-}
-
-.px-hero-voxel-stat {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.1em;
+.px-coord-meta {
+  font-size: 10px;
+  letter-spacing: 0.12em;
   color: var(--cm-text-muted);
 }
 
-.px-hero-voxel-stat strong {
-  font-size: 1.55rem;
-  color: var(--cm-text);
-  margin-right: 6px;
+.px-coord-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 14px;
+  margin-top: 4px;
+}
+
+.px-coord-eq span {
+  width: 4px;
+  background: linear-gradient(180deg, var(--cm-pink), var(--cm-cyan));
+  animation: px-eq-pulse 1.4s ease-in-out infinite;
+}
+
+.px-coord-eq span:nth-child(1) {
+  height: 6px;
+  animation-delay: 0s;
+}
+
+.px-coord-eq span:nth-child(2) {
+  height: 14px;
+  animation-delay: 0.2s;
+}
+
+.px-coord-eq span:nth-child(3) {
+  height: 9px;
+  animation-delay: 0.4s;
+}
+
+.px-coord-eq span:nth-child(4) {
+  height: 12px;
+  animation-delay: 0.15s;
+}
+
+.px-coord-eq span:nth-child(5) {
+  height: 7px;
+  animation-delay: 0.35s;
+}
+
+@keyframes px-eq-pulse {
+  0%,
+  100% {
+    transform: scaleY(0.45);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+/* Bottom-left monumental open-canvas gradient manifesto */
+.px-hero-manifesto {
+  grid-column: 1;
+  grid-row: 3;
+  display: flex;
+  align-items: stretch;
+  gap: 20px;
+  pointer-events: auto;
+}
+
+.px-manifesto-laser {
+  width: 4px;
+  flex-shrink: 0;
+  background: linear-gradient(180deg, var(--cm-pink) 0%, var(--cm-cyan) 100%);
+  box-shadow:
+    0 0 18px color-mix(in srgb, var(--cm-pink) 70%, transparent),
+    0 0 28px color-mix(in srgb, var(--cm-cyan) 45%, transparent);
+}
+
+.px-manifesto-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 720px;
+}
+
+.px-monument-headline {
+  margin: 0;
+  font-size: clamp(2.15rem, 4.6vw, 4.1rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  background: linear-gradient(
+    98deg,
+    #ffffff 8%,
+    #f9d6e7 46%,
+    var(--cm-pink) 68%,
+    var(--cm-cyan) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 12px 26px rgba(2, 2, 12, 0.85));
+}
+
+.px-monument-subline {
+  margin: 0;
+  max-width: 54ch;
+  font-size: clamp(0.95rem, 1.25vw, 1.08rem);
+  line-height: 1.6;
+  color: rgba(232, 228, 246, 0.84);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.8);
+}
+
+/* Bottom-right sculptural 3D extruded crystal launch module */
+.px-hero-launch-wrap {
+  grid-column: 2;
+  grid-row: 3;
+  pointer-events: auto;
+}
+
+.px-hero-launch-card {
+  padding: 20px 22px;
+}
+
+.px-hero-launch-card .px-tile-inner {
+  gap: 14px;
+}
+
+.px-stage-hint--left {
+  text-align: left;
+  line-height: 1.5;
+}
+
+.px-launch-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #07060f;
+  background: linear-gradient(92deg, var(--cm-pink) 0%, var(--cm-cyan) 100%);
+  border: 1px solid #ffffff;
+  box-shadow:
+    3px 3px 0 rgba(255, 255, 255, 0.3),
+    0 0 24px color-mix(in srgb, var(--cm-pink) 36%, transparent);
+  cursor: pointer;
+  transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+}
+
+.px-launch-btn:hover {
+  transform: translate(-2px, -2px);
+  filter: brightness(1.08);
+  box-shadow:
+    5px 5px 0 rgba(255, 255, 255, 0.45),
+    0 0 32px color-mix(in srgb, var(--cm-cyan) 50%, transparent);
+}
+
+.px-launch-btn .px-scroll-arrow {
+  color: #07060f;
 }
 
 .px-eyebrow {
@@ -1604,17 +1841,25 @@ input {
     padding: 68px 44px 18px 14px;
   }
 
-  .px-hero-open {
+  .px-hero-stage-grid {
     grid-template-columns: 1fr;
-    gap: 16px;
+    grid-template-rows: auto 1fr auto auto;
+    gap: 14px;
   }
 
-  .px-hero-telemetry-wrap {
+  .px-hero-manifesto {
+    grid-column: 1;
+    grid-row: 3;
+    gap: 12px;
+  }
+
+  .px-hero-launch-wrap {
+    grid-column: 1;
+    grid-row: 4;
+  }
+
+  .px-hero-coord {
     display: none;
-  }
-
-  .px-hero-copy-block {
-    padding: 14px 16px;
   }
 
   .px-mosaic-lead {
@@ -1641,7 +1886,9 @@ input {
 }
 
 .px-viewport[data-motion='reduced'] .px-scroll-arrow,
-.px-viewport[data-motion='reduced'] .px-cube3d-spin {
+.px-viewport[data-motion='reduced'] .px-cube3d-spin,
+.px-viewport[data-motion='reduced'] .px-pedestal-ring,
+.px-viewport[data-motion='reduced'] .px-coord-eq span {
   animation: none;
 }
 
