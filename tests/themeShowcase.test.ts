@@ -19,19 +19,25 @@ describe('i18n helpers and Crystal Matrix homepage parity', () => {
     }
   });
 
-  it('keeps EN and ZH 3-screen pixel-block intro structures strictly aligned', () => {
+  it('keeps EN and ZH 6-screen pixel-block intro structures strictly aligned', () => {
     const en = getThemeShowcase('en');
     const zh = getThemeShowcase('zh');
 
-    expect(en.pages).toHaveLength(3);
-    expect(zh.pages).toHaveLength(3);
-    expect(en.pages.map((p) => p.index)).toEqual(['01', '02', '03']);
-    expect(zh.pages.map((p) => p.index)).toEqual(['01', '02', '03']);
+    expect(en.pages).toHaveLength(6);
+    expect(zh.pages).toHaveLength(6);
+    expect(en.pages.map((p) => p.index)).toEqual(['01', '02', '03', '04', '05', '06']);
+    expect(zh.pages.map((p) => p.index)).toEqual(['01', '02', '03', '04', '05', '06']);
 
     expect(en.about.pillars).toHaveLength(3);
     expect(zh.about.pillars).toHaveLength(3);
     expect(en.about.metrics).toHaveLength(4);
     expect(zh.about.metrics).toHaveLength(4);
+    expect(en.stack.blocks).toHaveLength(4);
+    expect(zh.stack.blocks).toHaveLength(4);
+    expect(en.optics.specs).toHaveLength(3);
+    expect(zh.optics.specs).toHaveLength(3);
+    expect(en.outro.badges).toHaveLength(4);
+    expect(zh.outro.badges).toHaveLength(4);
 
     expect(en.highlights.items).toHaveLength(3);
     expect(zh.highlights.items).toHaveLength(3);

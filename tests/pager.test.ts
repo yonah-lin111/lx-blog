@@ -22,12 +22,12 @@ describe('Full-viewport single-wheel snap pager logic', () => {
   });
 
   it('clamps page index strictly within [0, PAGE_COUNT - 1]', () => {
-    expect(PAGE_COUNT).toBe(3);
+    expect(PAGE_COUNT).toBe(6);
     expect(resolveNextPage(0, -1)).toBe(0);
     expect(resolveNextPage(0, 1)).toBe(1);
-    expect(resolveNextPage(1, 1)).toBe(2);
-    expect(resolveNextPage(2, 1)).toBe(2);
-    expect(resolveNextPage(2, -1)).toBe(1);
-    expect(resolveNextPage(1, 0)).toBe(1);
+    expect(resolveNextPage(4, 1)).toBe(5);
+    expect(resolveNextPage(5, 1)).toBe(5);
+    expect(resolveNextPage(5, -1)).toBe(4);
+    expect(resolveNextPage(2, 0)).toBe(2);
   });
 });

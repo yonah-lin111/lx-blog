@@ -1,4 +1,4 @@
-export const PAGE_COUNT = 3;
+export const PAGE_COUNT = 6;
 export const WHEEL_LOCK_MS = 720;
 export const WHEEL_MIN_DELTA = 12;
 export const SWIPE_MIN_DELTA = 42;

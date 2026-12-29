@@ -30,6 +30,7 @@ export interface CrystalMatrixIslandProps {
   copy: ThemeShowcaseBundle;
 }
 
+/** 1-to-1 mapping between the 6 parallax screens and the 6 3D LX voxel formations. */
 const PHYSICS_MODES: readonly VoxelPhysicsMode[] = [
   'monolith',
   'helix',
@@ -39,28 +40,20 @@ const PHYSICS_MODES: readonly VoxelPhysicsMode[] = [
   'zero-g',
 ];
 
-const PAGE_MODE_CYCLES: readonly (readonly [VoxelPhysicsMode, VoxelPhysicsMode])[] = [
-  ['monolith', 'vortex'],
-  ['helix', 'wave'],
-  ['orbit', 'zero-g'],
-];
-
 interface PixelBlockTileProps {
   accent?: AccentSlot;
   className?: string;
   children: ReactNode;
 }
 
-/** True 3D extruded transparent crystal block card (zero backdrop-filter blur). */
+/** Upright 3D extruded solid crystal block card (zero crooked resting tilt, zero blur). */
 function PixelBlockTile({ accent = 'cyan', className = '', children }: PixelBlockTileProps) {
   const tileRef = useRef<HTMLDivElement>(null);
-  const rawRotateX = useMotionValue(11);
-  const rawRotateY = useMotionValue(-12);
-  const rawZ = useMotionValue(0);
+  const rawRotateX = useMotionValue(0);
+  const rawRotateY = useMotionValue(0);
 
-  const rotateX = useSpring(rawRotateX, { stiffness: 220, damping: 20, mass: 0.65 });
-  const rotateY = useSpring(rawRotateY, { stiffness: 220, damping: 20, mass: 0.65 });
-  const z = useSpring(rawZ, { stiffness: 240, damping: 22, mass: 0.6 });
+  const rotateX = useSpring(rawRotateX, { stiffness: 260, damping: 26, mass: 0.6 });
+  const rotateY = useSpring(rawRotateY, { stiffness: 260, damping: 26, mass: 0.6 });
 
   const handlePointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
     const el = tileRef.current;
@@ -71,9 +64,9 @@ function PixelBlockTile({ accent = 'cyan', className = '', children }: PixelBloc
     const px = (e.clientX - rect.left) / rect.width;
     const py = (e.clientY - rect.top) / rect.height;
 
-    rawRotateX.set((0.5 - py) * 26);
-    rawRotateY.set((px - 0.5) * 28);
-    rawZ.set(36);
+    // Keep card crisp and upright: tiny micro-tilt only on hover
+    rawRotateX.set((0.5 - py) * 5);
+    rawRotateY.set((px - 0.5) * 6);
 
     el.style.setProperty('--glare-x', `${(px * 100).toFixed(1)}%`);
     el.style.setProperty('--glare-y', `${(py * 100).toFixed(1)}%`);
@@ -81,9 +74,8 @@ function PixelBlockTile({ accent = 'cyan', className = '', children }: PixelBloc
   };
 
   const handlePointerLeave = () => {
-    rawRotateX.set(11);
-    rawRotateY.set(-12);
-    rawZ.set(0);
+    rawRotateX.set(0);
+    rawRotateY.set(0);
     const el = tileRef.current;
     if (el) el.style.setProperty('--glare-opacity', '0');
   };
@@ -93,20 +85,16 @@ function PixelBlockTile({ accent = 'cyan', className = '', children }: PixelBloc
       ref={tileRef}
       className={`px-block-tile ${className}`.trim()}
       data-accent={accent}
-      style={{ rotateX, rotateY, z }}
+      style={{ rotateX, rotateY }}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
     >
-      {/* 3D floating cast shadow + 3-layer crystal planes + 4 extruded walls */}
-      <span className="px-slab-shadow" aria-hidden="true" />
-      <span className="px-slab-back" aria-hidden="true" />
-      <span className="px-slab-mid" aria-hidden="true" />
-      <span className="px-slab-edge px-slab-edge--bottom" aria-hidden="true" />
-      <span className="px-slab-edge px-slab-edge--right" aria-hidden="true" />
-      <span className="px-slab-edge px-slab-edge--left" aria-hidden="true" />
-      <span className="px-slab-edge px-slab-edge--top" aria-hidden="true" />
+      {/* Solid upright 3D oblique crystal block extrusion: rear plate + right & bottom 45deg walls */}
+      <span className="px-slab-rear" aria-hidden="true" />
+      <span className="px-slab-side-right" aria-hidden="true" />
+      <span className="px-slab-side-bottom" aria-hidden="true" />
 
-      {/* Specular glare & floating 3D corner pixel studs */}
+      {/* Specular glare & crisp 3D corner pixel studs */}
       <span className="px-tile-glare" aria-hidden="true" />
       <span className="px-stud px-stud--tl" aria-hidden="true" />
       <span className="px-stud px-stud--tr" aria-hidden="true" />
@@ -118,7 +106,7 @@ function PixelBlockTile({ accent = 'cyan', className = '', children }: PixelBloc
   );
 }
 
-/** Real 6-face CSS 3D floating translucent pixel cube. */
+/** Real 6-face CSS 3D floating translucent pixel cube (strictly positioned on left/right flanks). */
 function PixelCube3D({ variant }: { variant: 'a' | 'b' | 'c' | 'd' | 'e' | 'f' }) {
   return (
     <div className={`px-cube3d px-cube3d--${variant}`} aria-hidden="true">
@@ -153,12 +141,11 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
   const [activePage, setActivePage] = useState(0);
   const [activeMode, setActiveMode] = useState<VoxelPhysicsMode>('monolith');
 
-  const pageVisitsRef = useRef<number[]>([1, 0, 0]);
   const lockUntilRef = useRef(0);
   const touchStartYRef = useRef<number | null>(null);
   const voxelCount = useMemo(() => getLxVoxelCells().length, []);
 
-  // Continuous spring page progress driving all parallax layers simultaneously
+  // Continuous spring page progress driving all 6-page parallax layers
   const rawPage = useMotionValue(0);
   const smoothPage = useSpring(rawPage, {
     stiffness: 118,
@@ -176,53 +163,40 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
     rawPage.set(activePage);
   }, [activePage, rawPage]);
 
-  // Multi-stratum 3D parallax transforms
-  const bgParallaxY = useTransform(smoothPage, [0, 2], ['0vh', '-14vh']);
-  const floorParallaxY = useTransform(smoothPage, [0, 2], ['0vh', '16vh']);
-  const clusterFastY = useTransform(smoothPage, [0, 2], ['0vh', '-36vh']);
-  const clusterNegY = useTransform(smoothPage, [0, 2], ['-8vh', '24vh']);
-  const stageParallaxY = useTransform(smoothPage, [0, 1, 2], ['0vh', '-12vh', '-20vh']);
-  const stageScale = useTransform(smoothPage, [0, 1, 2], [1, 0.92, 0.86]);
-  const stageOpacity = useTransform(smoothPage, [0, 1, 2], [1, 0.56, 0.48]);
+  // Multi-stratum 3D parallax transforms across 6 full-viewport screens (0..5)
+  const bgParallaxY = useTransform(smoothPage, [0, 5], ['0vh', '-24vh']);
+  const floorParallaxY = useTransform(smoothPage, [0, 5], ['0vh', '22vh']);
+  const clusterFastY = useTransform(smoothPage, [0, 5], ['0vh', '-56vh']);
+  const clusterNegY = useTransform(smoothPage, [0, 5], ['-10vh', '38vh']);
+  const stageParallaxY = useTransform(smoothPage, [0, 1, 5], ['0vh', '-12vh', '-18vh']);
+  const stageScale = useTransform(smoothPage, [0, 1, 5], [1, 0.9, 0.86]);
+  const stageOpacity = useTransform(smoothPage, [0, 1, 5], [1, 0.52, 0.46]);
   const deckY = useTransform(smoothPage, (v) => `${-v * 100}dvh`);
 
-  const morphLogoForPage = useCallback((pageIdx: number) => {
-    const cycle = PAGE_MODE_CYCLES[pageIdx] ?? PAGE_MODE_CYCLES[0];
-    const visitCount = pageVisitsRef.current[pageIdx] ?? 0;
-    pageVisitsRef.current[pageIdx] = visitCount + 1;
-    setActiveMode(cycle[visitCount % cycle.length]);
+  const goToPage = useCallback((nextIndex: number) => {
+    const clamped = Math.max(0, Math.min(PAGE_COUNT - 1, nextIndex));
+    setActivePage((prev) => {
+      if (prev === clamped) return prev;
+      lockUntilRef.current = Date.now() + WHEEL_LOCK_MS;
+      setActiveMode(PHYSICS_MODES[clamped] ?? 'monolith');
+      return clamped;
+    });
   }, []);
 
-  const goToPage = useCallback(
-    (nextIndex: number) => {
-      const clamped = Math.max(0, Math.min(PAGE_COUNT - 1, nextIndex));
-      setActivePage((prev) => {
-        if (prev === clamped) return prev;
-        lockUntilRef.current = Date.now() + WHEEL_LOCK_MS;
-        morphLogoForPage(clamped);
-        return clamped;
-      });
-    },
-    [morphLogoForPage],
-  );
+  const stepPage = useCallback((direction: PageDirection) => {
+    if (direction === 0) return;
+    const now = Date.now();
+    if (now < lockUntilRef.current) return;
 
-  const stepPage = useCallback(
-    (direction: PageDirection) => {
-      if (direction === 0) return;
-      const now = Date.now();
-      if (now < lockUntilRef.current) return;
-
-      setActivePage((prev) => {
-        const next = resolveNextPage(prev, direction, PAGE_COUNT);
-        if (next !== prev) {
-          lockUntilRef.current = now + WHEEL_LOCK_MS;
-          morphLogoForPage(next);
-        }
-        return next;
-      });
-    },
-    [morphLogoForPage],
-  );
+    setActivePage((prev) => {
+      const next = resolveNextPage(prev, direction, PAGE_COUNT);
+      if (next !== prev) {
+        lockUntilRef.current = now + WHEEL_LOCK_MS;
+        setActiveMode(PHYSICS_MODES[next] ?? 'monolith');
+      }
+      return next;
+    });
+  }, []);
 
   const cycleMode = useCallback(() => {
     setActiveMode((prev) => {
@@ -311,21 +285,18 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
           className="px-3d-world"
           style={{ rotateX: camRotateX, rotateY: camRotateY }}
         >
-          {/* Stratum 0A: Deep cosmic pixel grid & aurora parallax */}
           <motion.div
             className="px-parallax-bg"
             style={{ y: bgParallaxY }}
             aria-hidden="true"
           />
 
-          {/* Stratum 0B: 3D Perspective Architectural Floor & Ceiling Grid */}
           <motion.div
             className="px-3d-floor"
             style={{ y: floorParallaxY }}
             aria-hidden="true"
           />
 
-          {/* Stratum 1A: Fast positive-parallax 6-face 3D floating pixel cubes */}
           <motion.div
             className="px-parallax-cluster px-parallax-cluster--fast"
             style={{ y: clusterFastY }}
@@ -336,7 +307,6 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
             <PixelCube3D variant="c" />
           </motion.div>
 
-          {/* Stratum 1B: Negative-parallax counter-drifting 6-face 3D pixel cubes */}
           <motion.div
             className="px-parallax-cluster px-parallax-cluster--neg"
             style={{ y: clusterNegY }}
@@ -361,7 +331,7 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
           />
         </motion.div>
 
-        {/* Persistent Top Pixel HUD (pure transparent crystal, zero blur) */}
+        {/* Persistent Top Pixel HUD */}
         <header className="px-top-hud">
           <div className="px-hud-brand">
             <span className="px-hud-badge">LX</span>
@@ -374,13 +344,16 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
           </div>
 
           <div className="px-mode-group" role="group" aria-label="3D voxel physics mode">
-            {PHYSICS_MODES.map((item) => (
+            {PHYSICS_MODES.map((item, idx) => (
               <button
                 key={item}
                 type="button"
                 className="px-mode-btn"
                 aria-pressed={activeMode === item}
-                onClick={() => setActiveMode(item)}
+                onClick={() => {
+                  setActiveMode(item);
+                  goToPage(idx);
+                }}
               >
                 {modeLabels[item]}
               </button>
@@ -388,7 +361,7 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
           </div>
         </header>
 
-        {/* Right-edge 3D Pixel-Block Pager Rail */}
+        {/* Right-edge 6-Page Pixel-Block Pager Rail */}
         <nav className="px-pager-rail" aria-label="Page navigation">
           {copy.pages.map((page, idx) => (
             <button
@@ -406,15 +379,23 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
           ))}
         </nav>
 
-        {/* Stratum 3: Full-Viewport 3-Screen Snap Deck */}
+        {/* Stratum 3: Full-Viewport 6-Screen Snap Deck */}
         <motion.main className="px-deck" style={{ y: deckY }}>
-          {/* SCREEN 01: 3D MONOLITH HERO */}
+          {/* SCREEN 01: 3D MONOLITH HERO IN 3D SPATIAL CRYSTAL CHAMBER */}
           <section
             className="px-screen px-screen--hero"
             aria-label={copy.pages[0].label}
             aria-hidden={activePage !== 0}
           >
             <div className="px-hero-frame">
+              {/* 3D recessed crystal chamber walls & perspective corner struts */}
+              <span className="px-chamber-back" aria-hidden="true" />
+              <span className="px-chamber-bevel-right" aria-hidden="true" />
+              <span className="px-chamber-bevel-bottom" aria-hidden="true" />
+              <span className="px-chamber-strut px-chamber-strut--tl" aria-hidden="true" />
+              <span className="px-chamber-strut px-chamber-strut--tr" aria-hidden="true" />
+              <span className="px-chamber-strut px-chamber-strut--bl" aria-hidden="true" />
+              <span className="px-chamber-strut px-chamber-strut--br" aria-hidden="true" />
               <span className="px-bracket px-bracket--tl" aria-hidden="true" />
               <span className="px-bracket px-bracket--tr" aria-hidden="true" />
               <span className="px-bracket px-bracket--bl" aria-hidden="true" />
@@ -460,7 +441,7 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
             </div>
           </section>
 
-          {/* SCREEN 02: 3D PIXEL-BLOCK MOSAIC ABOUT */}
+          {/* SCREEN 02 (HELIX): 3D PIXEL-BLOCK MOSAIC ABOUT */}
           <section
             className="px-screen px-screen--mosaic"
             aria-label={copy.pages[1].label}
@@ -521,9 +502,9 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
             </div>
           </section>
 
-          {/* SCREEN 03: 3D PIXEL-BLOCK HIGHLIGHTS & SIGNAL */}
+          {/* SCREEN 03 (ORBIT): 2x2 3D ARCHITECTURE STACK BLOCKS */}
           <section
-            className="px-screen px-screen--signals"
+            className="px-screen px-screen--stack"
             aria-label={copy.pages[2].label}
             aria-hidden={activePage !== 2}
           >
@@ -534,7 +515,97 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
                 animate={
                   activePage === 2
                     ? { opacity: 1, y: 0 }
-                    : { opacity: 0.2, y: 48 }
+                    : { opacity: 0.2, y: activePage < 2 ? 42 : -42 }
+                }
+                transition={{ type: 'spring', stiffness: 150, damping: 24 }}
+              >
+                <div className="px-signals-head">
+                  <div>
+                    <p className="px-eyebrow">{copy.stack.eyebrow}</p>
+                    <h2 className="px-section-title">{copy.stack.title}</h2>
+                  </div>
+                  <p className="px-signals-sub">{copy.stack.subtitle}</p>
+                </div>
+
+                <div className="px-stack-grid">
+                  {copy.stack.blocks.map((block) => (
+                    <PixelBlockTile
+                      key={block.code}
+                      accent={block.accent}
+                      className="px-stack-card"
+                    >
+                      <div className="px-signal-top">
+                        <span className="px-signal-code">{block.code}</span>
+                        <span className="px-signal-tag">{block.role}</span>
+                      </div>
+                      <h3 className="px-stack-name">{block.name}</h3>
+                      <p className="px-signal-summary">{block.detail}</p>
+                    </PixelBlockTile>
+                  ))}
+                </div>
+              </motion.div>
+            </div>
+          </section>
+
+          {/* SCREEN 04 (WAVE): 3-COL 3D OPTICS SPECIFICATION BLOCKS */}
+          <section
+            className="px-screen px-screen--optics"
+            aria-label={copy.pages[3].label}
+            aria-hidden={activePage !== 3}
+          >
+            <div className="px-screen-inner">
+              <motion.div
+                className="px-signals-layout"
+                initial={false}
+                animate={
+                  activePage === 3
+                    ? { opacity: 1, y: 0 }
+                    : { opacity: 0.2, y: activePage < 3 ? 42 : -42 }
+                }
+                transition={{ type: 'spring', stiffness: 150, damping: 24 }}
+              >
+                <div className="px-signals-head">
+                  <div>
+                    <p className="px-eyebrow">{copy.optics.eyebrow}</p>
+                    <h2 className="px-section-title">{copy.optics.title}</h2>
+                  </div>
+                  <p className="px-signals-sub">{copy.optics.subtitle}</p>
+                </div>
+
+                <div className="px-signals-grid">
+                  {copy.optics.specs.map((spec) => (
+                    <PixelBlockTile
+                      key={spec.code}
+                      accent={spec.accent}
+                      className="px-optics-card"
+                    >
+                      <div className="px-signal-top">
+                        <span className="px-signal-code">{spec.code}</span>
+                        <span className="px-signal-tag">{spec.label}</span>
+                      </div>
+                      <p className="px-optics-value">{spec.value}</p>
+                      <p className="px-signal-summary">{spec.note}</p>
+                    </PixelBlockTile>
+                  ))}
+                </div>
+              </motion.div>
+            </div>
+          </section>
+
+          {/* SCREEN 05 (VORTEX): 3-COL 3D PIXEL-BLOCK HIGHLIGHTS */}
+          <section
+            className="px-screen px-screen--signals"
+            aria-label={copy.pages[4].label}
+            aria-hidden={activePage !== 4}
+          >
+            <div className="px-screen-inner">
+              <motion.div
+                className="px-signals-layout"
+                initial={false}
+                animate={
+                  activePage === 4
+                    ? { opacity: 1, y: 0 }
+                    : { opacity: 0.2, y: activePage < 4 ? 42 : -42 }
                 }
                 transition={{ type: 'spring', stiffness: 150, damping: 24 }}
               >
@@ -568,18 +639,51 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
                     </PixelBlockTile>
                   ))}
                 </div>
+              </motion.div>
+            </div>
+          </section>
+
+          {/* SCREEN 06 (ZERO-G): 3D PORTAL OUTRO */}
+          <section
+            className="px-screen px-screen--outro"
+            aria-label={copy.pages[5].label}
+            aria-hidden={activePage !== 5}
+          >
+            <div className="px-screen-inner">
+              <motion.div
+                className="px-outro-wrap"
+                initial={false}
+                animate={
+                  activePage === 5
+                    ? { opacity: 1, y: 0 }
+                    : { opacity: 0.2, y: 48 }
+                }
+                transition={{ type: 'spring', stiffness: 150, damping: 24 }}
+              >
+                <PixelBlockTile accent="pink" className="px-outro-card">
+                  <p className="px-eyebrow">{copy.outro.eyebrow}</p>
+                  <h2 className="px-outro-title">{copy.outro.title}</h2>
+                  <p className="px-lead-text">{copy.outro.lead}</p>
+                  <div className="px-outro-badges">
+                    {copy.outro.badges.map((badge) => (
+                      <span key={badge} className="px-signal-tag">
+                        {badge}
+                      </span>
+                    ))}
+                  </div>
+                </PixelBlockTile>
 
                 <footer className="px-signal-footer">
                   <span className="px-footer-status">
                     <span className="px-hud-dot" aria-hidden="true" />
-                    {copy.highlights.statusLabel}
+                    {copy.outro.statusLabel}
                   </span>
                   <button
                     type="button"
                     className="px-top-btn"
                     onClick={() => goToPage(0)}
                   >
-                    ↑ {copy.highlights.backToTop}
+                    ↑ {copy.outro.backToTop}
                   </button>
                 </footer>
               </motion.div>

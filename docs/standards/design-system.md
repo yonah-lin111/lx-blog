@@ -5,7 +5,7 @@
 ## 主题定位与参考实现
 
 - **风格极性**：暗色优先（`color-scheme: dark`，深空底色 `#07060f` + 28px 像素点阵与粉/青/天空蓝柔和极光光晕），高对比亮白正文（`#f4f1fb`）与半透明磨砂玻璃层次。
-- **核心视觉锚点（3D 玻璃体素碑）**：将 20×14 `LX` 像素字标立体化为 212 块物理玻璃体素（单次 Draw Call `THREE.InstancedMesh` + `MeshPhysicalMaterial` + 粉/青双点光源与轮廓光），支持 `MONOLITH`（完整体素碑）/ `ZERO-G`（失重爆散星群）/ `WAVE`（立体正弦潮汐）三态物理切换。
+- **核心视觉锚点（3D 玻璃体素碑）**：将 20×14 `LX` 像素字标立体化为 212 块物理玻璃体素（单次 Draw Call `THREE.InstancedMesh` + `MeshPhysicalMaterial` + 粉/青双点光源与轮廓光），支持 **6 种物理形态**（`MONOLITH` 体素碑 / `HELIX` 双螺旋 / `ORBIT` 星环 / `WAVE` 潮汐 / `VORTEX` 棱镜层 / `ZERO-G` 爆散），与首页 6 个视差章节严格一一对应。
 - **参考实现路径**：
   - 3D 体素画布：`src/components/crystal-matrix/CrystalVoxelCanvas.tsx`
   - 空间 Bento 与磁吸 Dock 交互岛：`src/components/crystal-matrix/CrystalMatrixIsland.tsx`
@@ -84,11 +84,11 @@ kkkkkkkkkkk.....kkkk
 
 ## 布局与空间组件规范
 
-- **首页全视口像素方块视差架构（无滚动条整屏切换）**：
-  - 首页锁定 `100dvh` 视口并隐藏原生滚动条（`scrollbar-width: none` / `::-webkit-scrollbar { display: none }`），通过单次滚轮（带 720ms 惯性防抖）、键盘方向键/翻页键、触控上下滑或右侧 **像素方块进度条（`01 / 02 / 03`）** 直接切换整屏。
-  - 切屏由 `motion/react` 弹簧进度同步驱动四层 3D 视差：深空像素点阵 + 3D 透视地面网格（`rotateX(74deg)`）、正/负双向 6 面体 CSS 3D 旋转透明像素立方体、持续悬浮于景深中的 3D 玻璃体素碑（随页切换物理态 `MONOLITH` → `WAVE` → `ZERO-G`）以及随鼠标轻微公转的全局 3D 空间视角。
-- **顶部透明 HUD**：展示品牌标识、体素统计与物理模式切换按钮（`MONOLITH` / `ZERO-G` / `WAVE`），搭配右上角双语切换胶囊 `.crystal-lang-switch`（纯透明 + 3D 挤出硬投影，零模糊）。
-- **3D 挤出透明像素方块卡片（3D Extruded Prism Cards）**：所有卡片均采用纯透明 RGBA 晶体材质（**零 `backdrop-filter: blur`**）与真实 CSS 3D 挤出几何（`transform-style: preserve-3d`、背板 `translateZ(-16px)`、四向 16px 挤出侧壁、内容按 `translateZ(12px–26px)` 分层弹出、四角 `7px` 悬浮像素铆钉、光标追踪高光扫射与交互式 3D 倾斜抬升）。
+- **首页全视口 6 屏像素方块视差架构（无滚动条整屏切换）**：
+  - 首页锁定 `100dvh` 视口并隐藏原生滚动条（`scrollbar-width: none` / `::-webkit-scrollbar { display: none }`），提供 **6 个全屏视差章节（`01`–`06`）**，通过单次滚轮（720ms 惯性防抖）、键盘方向键/翻页键、触控上下滑或右侧 **像素方块进度条（`01`–`06`）** 直接切换整屏。
+  - 切屏由 `motion/react` 弹簧进度同步驱动四层 3D 视差：深空像素点阵 + 3D 透视地面网格（`rotateX(74deg)`）、左右两侧留白区正/负双向 6 面体 CSS 3D 自转透明像素立方体、持续悬浮于景深中并随 6 屏一一变形的 3D 玻璃体素碑（`MONOLITH` → `HELIX` → `ORBIT` → `WAVE` → `VORTEX` → `ZERO-G`）以及首屏 3D 空间晶体展示舱（前框 + 内缩背框 + 四角斜向透视连杆 + 3D 斜切厚壁）。
+- **顶部透明 HUD**：展示品牌标识、体素统计与 6 态物理模式直选按钮（点击同步联动对应视差页），搭配右上角双语切换胶囊 `.crystal-lang-switch`（纯透明 + 3D 挤出硬投影，零模糊）。
+- **端正 3D 挤出透明方块卡片（Upright 3D Solid Crystal Blocks）**：所有卡片保持端正平直（静止 `0°`，悬停仅微幅 ±5° 轻抬，拒绝歪斜失衡），采用纯透明 RGBA 晶体材质（**零 `backdrop-filter: blur`**）配合右侧 + 底部 45° 斜切 `14px` 发光晶体厚壁与错位透明背板，呈现锐利的实体 3D 方块立体感。
 - **文章阅读页与评论区**：文章页延续同一套暗色磨砂玻璃容器与粉青标签，采用常规纵向阅读滚动与 `72ch` 舒适行宽；Giscus 评论区位于文末，顶部以 `1px dashed var(--cm-border)` 分隔，使用 `client:only="react"` 挂载。
 
 ## 交互、性能与无障碍守卫
