@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import * as THREE from 'three';
 import {
   getLxVoxelCells,
@@ -19,8 +19,15 @@ export interface CrystalVoxelCanvasProps {
   mode: VoxelPhysicsMode;
   onToggleMode: () => void;
   motionEnabled?: boolean;
+  interactive?: boolean;
   ariaLabel?: string;
+  fallbackNotice?: string;
 }
+
+const CAMERA_LOOK_Y = -0.6;
+const TARGET_MODEL_WIDTH = 21.6;
+const CAMERA_FOV_DEG = 40;
+const HALF_FOV_TAN = Math.tan(((CAMERA_FOV_DEG / 2) * Math.PI) / 180);
 
 interface VoxelBody {
   home: THREE.Vector3;
@@ -51,6 +58,34 @@ function getFallbackVoxelTransform(
     return `translate3d(${dx}px, ${dy}px, ${dz}px) rotateZ(${rot}deg)`;
   }
 
+  if (mode === 'helix') {
+    const angle = idx * 0.28 + (idx % 2) * Math.PI;
+    const dx = Math.round(Math.cos(angle) * 24);
+    const dz = Math.round(Math.sin(angle) * 28);
+    return `translate3d(${dx}px, 0px, ${dz}px) rotateY(${Math.round(angle * 22)}deg)`;
+  }
+
+  if (mode === 'orbit') {
+    const ring = (idx % 3) + 1;
+    const angle = idx * 0.24;
+    const dx = Math.round(Math.cos(angle) * ring * 18);
+    const dy = Math.round(Math.sin(angle) * ring * 10);
+    return `translate3d(${dx}px, ${dy}px, ${(ring - 2) * 18}px)`;
+  }
+
+  if (mode === 'vortex') {
+    const depthBySlot: Record<LxVoxelCell['slot'], number> = {
+      k: -28,
+      n: -12,
+      p: 8,
+      b: 20,
+      c: 32,
+      w: 38,
+    };
+    const dz = depthBySlot[cell.slot] ?? 0;
+    return `translate3d(0px, 0px, ${dz}px)`;
+  }
+
   if (mode === 'wave') {
     const waveZ = Math.round(Math.cos(cell.x * 0.45 + cell.y * 0.35) * 20);
     const waveY = Math.round(Math.sin(cell.x * 0.45 + cell.y * 0.35) * 5);
@@ -65,7 +100,9 @@ export default function CrystalVoxelCanvas({
   mode,
   onToggleMode,
   motionEnabled = true,
+  interactive = true,
   ariaLabel = 'Interactive 3D glass voxel LX mark',
+  fallbackNotice = 'CSS 3D VOXEL FALLBACK',
 }: CrystalVoxelCanvasProps) {
   const mountRef = useRef<HTMLDivElement>(null);
   const modeRef = useRef<VoxelPhysicsMode>(mode);
@@ -114,20 +151,21 @@ export default function CrystalVoxelCanvas({
     mount.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(40, initialWidth / initialHeight, 0.1, 100);
+    const camera = new THREE.PerspectiveCamera(CAMERA_FOV_DEG, initialWidth / initialHeight, 0.1, 120);
 
     const syncCameraAndViewport = (width: number, height: number) => {
       const safeW = Math.max(width, 1);
       const safeH = Math.max(height, 1);
       const aspect = safeW / safeH;
       camera.aspect = aspect;
-      camera.position.z = aspect < 1.3 ? Math.min(38, 25.5 / Math.max(aspect / 1.3, 0.65)) : 25.5;
+      const requiredZ = TARGET_MODEL_WIDTH / (2 * HALF_FOV_TAN * Math.max(aspect, 0.35));
+      camera.position.z = Math.min(64, Math.max(25.5, requiredZ));
       camera.updateProjectionMatrix();
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.setSize(safeW, safeH);
     };
 
-    camera.position.set(0, 0.4, 25.5);
+    camera.position.set(0, CAMERA_LOOK_Y, 25.5);
     syncCameraAndViewport(initialWidth, initialHeight);
 
     const ambient = new THREE.AmbientLight('#b8c6ff', 0.9);
@@ -286,24 +324,29 @@ export default function CrystalVoxelCanvas({
         mesh.setMatrixAt(i, dummy.matrix);
       }
       mesh.instanceMatrix.needsUpdate = true;
-      camera.lookAt(0, 0, 0);
+      camera.position.x = 0;
+      camera.position.y = CAMERA_LOOK_Y;
+      camera.lookAt(0, CAMERA_LOOK_Y, 0);
       renderer.render(scene, camera);
     };
 
     let rafId = 0;
     let isDisposed = false;
+    let lastFrameTime = performance.now();
 
     const animate = (now: number) => {
       if (isDisposed || document.hidden || !motionEnabledRef.current) {
         rafId = 0;
         return;
       }
+      const dt = Math.min(Math.max((now - lastFrameTime) / 16.67, 0.25), 2.5);
+      lastFrameTime = now;
       const t = now * 0.0018;
       const activeMode = modeRef.current;
 
-      camera.position.x += (pointer.x * 2.4 - camera.position.x) * 0.06;
-      camera.position.y += (pointer.y * 1.6 - 0.6 - camera.position.y) * 0.06;
-      camera.lookAt(0, -0.6, 0);
+      camera.position.x += (pointer.x * 2.4 - camera.position.x) * (0.06 * dt);
+      camera.position.y += (pointer.y * 1.6 + CAMERA_LOOK_Y - camera.position.y) * (0.06 * dt);
+      camera.lookAt(0, CAMERA_LOOK_Y, 0);
 
       for (let i = 0; i < bodies.length; i += 1) {
         const b = bodies[i];
@@ -313,9 +356,9 @@ export default function CrystalVoxelCanvas({
             b.scatter.y + Math.cos(t * 0.8 + b.phase) * 0.55,
             b.scatter.z + Math.sin(t * 0.6 + i) * 0.65,
           );
-          b.rot.x += b.spin.x;
-          b.rot.y += b.spin.y;
-          b.rot.z += b.spin.z * 0.5;
+          b.rot.x += b.spin.x * dt;
+          b.rot.y += b.spin.y * dt;
+          b.rot.z += b.spin.z * 0.5 * dt;
         } else if (activeMode === 'helix') {
           const a = b.helixAngle + t * 0.9;
           target.set(
@@ -323,9 +366,9 @@ export default function CrystalVoxelCanvas({
             b.helixY + Math.sin(t * 1.4 + b.phase) * 0.32,
             Math.sin(a) * 4.6,
           );
-          b.rot.x += (0.28 - b.rot.x) * 0.08;
-          b.rot.y += b.spin.y * 1.4;
-          b.rot.z += (0.14 - b.rot.z) * 0.08;
+          b.rot.x += (0.28 - b.rot.x) * (0.08 * dt);
+          b.rot.y += b.spin.y * 1.4 * dt;
+          b.rot.z += (0.14 - b.rot.z) * (0.08 * dt);
         } else if (activeMode === 'orbit') {
           const speed = (i % 3 === 1 ? -0.68 : 0.58) * t;
           const a = b.orbitAngle + speed;
@@ -333,9 +376,9 @@ export default function CrystalVoxelCanvas({
           const oz = Math.sin(a) * b.orbitRadius;
           const oy = Math.sin(a + b.orbitTilt) * b.orbitRadius * 0.42 + b.orbitTilt * 2.2;
           target.set(ox, oy, oz);
-          b.rot.x += b.spin.x * 0.8;
-          b.rot.y += b.spin.y * 1.1;
-          b.rot.z += (b.orbitTilt - b.rot.z) * 0.08;
+          b.rot.x += b.spin.x * 0.8 * dt;
+          b.rot.y += b.spin.y * 1.1 * dt;
+          b.rot.z += (b.orbitTilt - b.rot.z) * (0.08 * dt);
         } else if (activeMode === 'vortex') {
           const pulse = 1.15 + Math.sin(t * 1.4 + b.vortexZ * 0.5) * 0.08;
           target.set(
@@ -343,30 +386,30 @@ export default function CrystalVoxelCanvas({
             b.home.y * pulse + pointer.y * b.vortexZ * 0.25,
             b.vortexZ + Math.cos(t * 1.3 + b.phase) * 0.55,
           );
-          b.rot.x += (pointer.y * 0.35 + 0.16 - b.rot.x) * 0.08;
-          b.rot.y += (pointer.x * 0.45 - 0.22 - b.rot.y) * 0.08;
-          b.rot.z += (Math.sin(t + b.vortexZ) * 0.1 - b.rot.z) * 0.08;
+          b.rot.x += (pointer.y * 0.35 + 0.16 - b.rot.x) * (0.08 * dt);
+          b.rot.y += (pointer.x * 0.45 - 0.22 - b.rot.y) * (0.08 * dt);
+          b.rot.z += (Math.sin(t + b.vortexZ) * 0.1 - b.rot.z) * (0.08 * dt);
         } else if (activeMode === 'wave') {
           target.set(
             b.home.x,
             b.home.y + Math.sin(t * 1.8 + b.phase) * 0.5,
             b.home.z + Math.cos(t * 2.1 + b.phase) * 1.85,
           );
-          b.rot.x += (Math.sin(t + b.phase) * 0.36 - b.rot.x) * 0.1;
-          b.rot.y += (Math.cos(t + b.phase) * 0.36 - b.rot.y) * 0.1;
-          b.rot.z += (0 - b.rot.z) * 0.1;
+          b.rot.x += (Math.sin(t + b.phase) * 0.36 - b.rot.x) * (0.1 * dt);
+          b.rot.y += (Math.cos(t + b.phase) * 0.36 - b.rot.y) * (0.1 * dt);
+          b.rot.z += (0 - b.rot.z) * (0.1 * dt);
         } else {
           const dx = b.home.x - pointer.x * 10;
           const dy = b.home.y - pointer.y * 6;
           const dist = Math.hypot(dx, dy);
           const lift = pointer.active ? Math.max(0, 1 - dist / 4.2) * 2.4 : 0;
           target.set(b.home.x, b.home.y, b.home.z + lift);
-          b.rot.x += (lift * 0.24 - b.rot.x) * 0.12;
-          b.rot.y += (lift * 0.3 - b.rot.y) * 0.12;
-          b.rot.z += (0 - b.rot.z) * 0.12;
+          b.rot.x += (lift * 0.24 - b.rot.x) * (0.12 * dt);
+          b.rot.y += (lift * 0.3 - b.rot.y) * (0.12 * dt);
+          b.rot.z += (0 - b.rot.z) * (0.12 * dt);
         }
 
-        b.pos.lerp(target, 0.09);
+        b.pos.lerp(target, Math.min(0.09 * dt, 0.35));
         dummy.position.copy(b.pos);
         dummy.rotation.copy(b.rot);
         dummy.updateMatrix();
@@ -390,11 +433,32 @@ export default function CrystalVoxelCanvas({
         rafId = 0;
         applyStaticSnapshot();
       } else if (!document.hidden && rafId === 0) {
+        lastFrameTime = performance.now();
         rafId = requestAnimationFrame(animate);
       }
     };
 
     syncMotionRef.current = syncMotionLoop;
+
+    const canvas = renderer.domElement;
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+      setWebglFailed(true);
+    };
+    const onContextRestored = () => {
+      setWebglFailed(false);
+      mesh.instanceMatrix.needsUpdate = true;
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+      applyStaticSnapshot();
+      if (motionEnabledRef.current && !document.hidden && rafId === 0) {
+        lastFrameTime = performance.now();
+        rafId = requestAnimationFrame(animate);
+      }
+    };
+    canvas.addEventListener('webglcontextlost', onContextLost);
+    canvas.addEventListener('webglcontextrestored', onContextRestored);
 
     const resizeObserver = new ResizeObserver((entries) => {
       const entry = entries[0];
@@ -412,6 +476,7 @@ export default function CrystalVoxelCanvas({
         cancelAnimationFrame(rafId);
         rafId = 0;
       } else if (motionEnabledRef.current && !isDisposed && rafId === 0) {
+        lastFrameTime = performance.now();
         rafId = requestAnimationFrame(animate);
       }
     };
@@ -419,6 +484,7 @@ export default function CrystalVoxelCanvas({
 
     applyStaticSnapshot();
     if (motionEnabledRef.current && !document.hidden) {
+      lastFrameTime = performance.now();
       rafId = requestAnimationFrame(animate);
     }
 
@@ -428,13 +494,16 @@ export default function CrystalVoxelCanvas({
       cancelAnimationFrame(rafId);
       resizeObserver.disconnect();
       document.removeEventListener('visibilitychange', onVisibilityChange);
+      canvas.removeEventListener('webglcontextlost', onContextLost);
+      canvas.removeEventListener('webglcontextrestored', onContextRestored);
       mount.removeEventListener('pointermove', onPointerMove);
       mount.removeEventListener('pointerleave', onPointerLeave);
       geometry.dispose();
       material.dispose();
       mesh.dispose();
+      renderer.forceContextLoss();
       renderer.dispose();
-      renderer.domElement.remove();
+      canvas.remove();
     };
   }, []);
 
@@ -443,10 +512,14 @@ export default function CrystalVoxelCanvas({
       ref={mountRef}
       className="crystal-voxel-stage"
       role="button"
-      tabIndex={0}
+      tabIndex={interactive ? 0 : -1}
+      aria-disabled={!interactive}
       aria-label={ariaLabel}
-      onClick={onToggleMode}
+      onClick={() => {
+        if (interactive) onToggleMode();
+      }}
       onKeyDown={(e) => {
+        if (!interactive || e.repeat) return;
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           onToggleMode();
@@ -456,23 +529,23 @@ export default function CrystalVoxelCanvas({
       {webglFailed && (
         <div className="crystal-fallback-stage" aria-hidden="true">
           <div className="crystal-fallback-grid" data-mode={mode}>
-            {fallbackCells.map((cell, idx) => (
-              <span
-                key={`${cell.x}-${cell.y}`}
-                className="crystal-fallback-voxel"
-                style={{
-                  left: `${(cell.x / LX_GRID_COLS) * 100}%`,
-                  top: `${(cell.y / LX_GRID_ROWS) * 100}%`,
-                  background:
-                    cell.slot === 'k'
-                      ? 'rgba(44, 40, 72, 0.85)'
-                      : `color-mix(in srgb, ${cell.fallbackHex} 82%, transparent)`,
-                  transform: getFallbackVoxelTransform(cell, idx, mode),
-                }}
-              />
-            ))}
+            {fallbackCells.map((cell, idx) => {
+              const voxelStyle: CSSProperties & Record<'--vx' | '--vy' | '--vc', string | number> = {
+                '--vx': cell.x + 1,
+                '--vy': cell.y + 1,
+                '--vc': cell.slot === 'k' ? '#2c2848' : cell.fallbackHex,
+                transform: getFallbackVoxelTransform(cell, idx, mode),
+              };
+              return (
+                <span
+                  key={`${cell.x}-${cell.y}`}
+                  className="crystal-fallback-voxel"
+                  style={voxelStyle}
+                />
+              );
+            })}
           </div>
-          <p className="crystal-fallback-note">CSS 3D VOXEL FALLBACK</p>
+          <p className="crystal-fallback-note">{fallbackNotice}</p>
         </div>
       )}
     </div>

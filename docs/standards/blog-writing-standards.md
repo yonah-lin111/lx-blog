@@ -23,7 +23,7 @@
 ## 样式与资源
 
 - 颜色、字体、间距、圆角、边框宽度只使用 `src/styles/tokens.css` 中的 CSS 变量；组件样式禁止写死色值。
-- 遵循 `docs/standards/design-system.md` 的 LX 像素主题：不使用渐变背景、模糊、拟物阴影或与规范不符的外部主题。
+- 遵循 `docs/standards/design-system.md` 的 LX Crystal Matrix 主题：严禁使用 `backdrop-filter: blur` 与外部 UI 皮肤，使用纯透明 RGBA 晶体材质、粉青渐变与 3D 挤出硬投影表达空间纵深。
 - 保持原生 CSS 书写；除非有明确设计评审，不引入 Tailwind 等额外样式构建链。
 - 静态资源放在 `src/assets/` 或 `public/`；图片优先使用本地资源并填写 `alt`，禁止热链第三方图片。
 

@@ -32,3 +32,25 @@ function getSlotColor(ch: string): string | undefined {
     </div>
   ))}
 </div>
+
+<style>
+  .lx-mark {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 0;
+    --pixel-size: 3px;
+    line-height: 0;
+    flex-shrink: 0;
+    user-select: none;
+  }
+
+  .lx-mark-row {
+    display: flex;
+  }
+
+  .lx-pixel {
+    width: var(--pixel-size);
+    height: var(--pixel-size);
+    background: var(--pixel-color, transparent);
+  }
+</style>

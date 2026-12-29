@@ -51,11 +51,17 @@ const ORBIT_ORIGINS: readonly { x: number; y: number }[] = [
 interface PixelBlockTileProps {
   accent?: AccentSlot;
   className?: string;
+  motionEnabled?: boolean;
   children: ReactNode;
 }
 
 /** Upright 3D extruded solid crystal block card with complete 4-corner transparent wireframe depth. */
-function PixelBlockTile({ accent = 'cyan', className = '', children }: PixelBlockTileProps) {
+function PixelBlockTile({
+  accent = 'cyan',
+  className = '',
+  motionEnabled = true,
+  children,
+}: PixelBlockTileProps) {
   const tileRef = useRef<HTMLDivElement>(null);
   const rawRotateX = useMotionValue(0);
   const rawRotateY = useMotionValue(0);
@@ -72,8 +78,13 @@ function PixelBlockTile({ accent = 'cyan', className = '', children }: PixelBloc
     const px = (e.clientX - rect.left) / rect.width;
     const py = (e.clientY - rect.top) / rect.height;
 
-    rawRotateX.set((0.5 - py) * 5);
-    rawRotateY.set((px - 0.5) * 6);
+    if (motionEnabled) {
+      rawRotateX.set((0.5 - py) * 5);
+      rawRotateY.set((px - 0.5) * 6);
+    } else {
+      rawRotateX.set(0);
+      rawRotateY.set(0);
+    }
 
     el.style.setProperty('--glare-x', `${(px * 100).toFixed(1)}%`);
     el.style.setProperty('--glare-y', `${(py * 100).toFixed(1)}%`);
@@ -151,9 +162,14 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
   const [activeMode, setActiveMode] = useState<VoxelPhysicsMode>('monolith');
   const [motionEnabled, setMotionEnabled] = useState(true);
 
+  const activePageRef = useRef(0);
+  const motionEnabledRef = useRef(true);
   const lockUntilRef = useRef(0);
   const touchStartYRef = useRef<number | null>(null);
   const voxelCount = useMemo(() => getLxVoxelCells().length, []);
+
+  activePageRef.current = activePage;
+  motionEnabledRef.current = motionEnabled;
 
   // Continuous spring page progress driving all 6-page parallax layers
   const rawPage = useMotionValue(0);
@@ -206,13 +222,12 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
   const deckY = useTransform(smoothPage, (v) => `${-v * 100}dvh`);
 
   const goToPage = useCallback((nextIndex: number) => {
-    const clamped = Math.max(0, Math.min(PAGE_COUNT - 1, nextIndex));
-    setActivePage((prev) => {
-      if (prev === clamped) return prev;
-      lockUntilRef.current = Date.now() + WHEEL_LOCK_MS;
-      setActiveMode(PHYSICS_MODES[clamped] ?? 'monolith');
-      return clamped;
-    });
+    const clamped = resolveNextPage(nextIndex, 0, PAGE_COUNT);
+    if (clamped === activePageRef.current) return;
+    lockUntilRef.current = Date.now() + WHEEL_LOCK_MS;
+    activePageRef.current = clamped;
+    setActivePage(clamped);
+    setActiveMode(PHYSICS_MODES[clamped] ?? 'monolith');
   }, []);
 
   const stepPage = useCallback((direction: PageDirection) => {
@@ -220,25 +235,36 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
     const now = Date.now();
     if (now < lockUntilRef.current) return;
 
-    setActivePage((prev) => {
-      const next = resolveNextPage(prev, direction, PAGE_COUNT);
-      if (next !== prev) {
-        lockUntilRef.current = now + WHEEL_LOCK_MS;
-        setActiveMode(PHYSICS_MODES[next] ?? 'monolith');
-      }
-      return next;
-    });
+    const next = resolveNextPage(activePageRef.current, direction, PAGE_COUNT);
+    if (next === activePageRef.current) return;
+    lockUntilRef.current = now + WHEEL_LOCK_MS;
+    activePageRef.current = next;
+    setActivePage(next);
+    setActiveMode(PHYSICS_MODES[next] ?? 'monolith');
   }, []);
 
   const cycleMode = useCallback(() => {
-    setActiveMode((prev) => {
-      const idx = PHYSICS_MODES.indexOf(prev);
-      return PHYSICS_MODES[(idx + 1) % PHYSICS_MODES.length];
-    });
-  }, []);
+    const next = (activePageRef.current + 1) % PAGE_COUNT;
+    goToPage(next);
+  }, [goToPage]);
 
   useEffect(() => {
+    const canInnerScreenScroll = (target: EventTarget | null, dir: PageDirection): boolean => {
+      if (!(target instanceof HTMLElement) || dir === 0) return false;
+      const screen = target.closest('.px-screen') as HTMLElement | null;
+      if (!screen || screen.scrollHeight <= screen.clientHeight + 2) return false;
+      if (dir > 0) {
+        return screen.scrollTop + screen.clientHeight < screen.scrollHeight - 2;
+      }
+      return screen.scrollTop > 2;
+    };
+
     const handlePointerMove = (e: PointerEvent) => {
+      if (!motionEnabledRef.current) {
+        rawCamY.set(0);
+        rawCamX.set(0);
+        return;
+      }
       const nx = e.clientX / window.innerWidth - 0.5;
       const ny = e.clientY / window.innerHeight - 0.5;
       rawCamY.set(nx * 5);
@@ -246,14 +272,22 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
     };
 
     const handleWheel = (e: WheelEvent) => {
-      e.preventDefault();
+      if (e.ctrlKey || e.metaKey) return;
       const dir = normalizeWheelDirection(e.deltaY, e.deltaMode);
+      if (canInnerScreenScroll(e.target, dir)) return;
+      e.preventDefault();
       if (dir !== 0) stepPage(dir);
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
       const target = e.target as HTMLElement | null;
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) {
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.isContentEditable)
+      ) {
         return;
       }
       if (e.key === 'ArrowDown' || e.key === 'PageDown') {
@@ -272,6 +306,10 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
     };
 
     const handleTouchStart = (e: TouchEvent) => {
+      if (e.touches.length !== 1) {
+        touchStartYRef.current = null;
+        return;
+      }
       touchStartYRef.current = e.touches[0]?.clientY ?? null;
     };
 
@@ -281,7 +319,12 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
       touchStartYRef.current = null;
       if (startY === null || endY === null) return;
       const dir = resolveSwipeDirection(startY, endY);
+      if (canInnerScreenScroll(e.target, dir)) return;
       if (dir !== 0) stepPage(dir);
+    };
+
+    const handleTouchCancel = () => {
+      touchStartYRef.current = null;
     };
 
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
@@ -289,6 +332,7 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('touchstart', handleTouchStart, { passive: true });
     window.addEventListener('touchend', handleTouchEnd, { passive: true });
+    window.addEventListener('touchcancel', handleTouchCancel, { passive: true });
 
     return () => {
       window.removeEventListener('pointermove', handlePointerMove);
@@ -296,6 +340,7 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('touchstart', handleTouchStart);
       window.removeEventListener('touchend', handleTouchEnd);
+      window.removeEventListener('touchcancel', handleTouchCancel);
     };
   }, [goToPage, rawCamX, rawCamY, stepPage]);
 
@@ -353,6 +398,11 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
           </motion.div>
         </motion.div>
 
+        {/* Screen-reader live region announcing active page & 3D mode */}
+        <div className="sr-only" aria-live="polite" aria-atomic="true">
+          {`${copy.pages[activePage]?.index ?? '01'} ${copy.pages[activePage]?.label ?? ''} — ${modeLabels[activeMode]}`}
+        </div>
+
         {/* Stratum 2: Persistent 3D Glass Voxel LX Monolith backdrop/hero stage */}
         <motion.div
           className="px-voxel-backdrop"
@@ -362,8 +412,10 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
           <CrystalVoxelCanvas
             mode={activeMode}
             motionEnabled={motionEnabled}
+            interactive={activePage === 0}
             onToggleMode={cycleMode}
             ariaLabel={`${copy.hero.eyebrow} — ${copy.themeUi.crystalMatrix.clickHint}`}
+            fallbackNotice={copy.themeUi.crystalMatrix.fallbackNotice}
           />
         </motion.div>
 
@@ -379,7 +431,11 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
             </span>
           </div>
 
-          <div className="px-mode-group" role="group" aria-label="3D voxel physics mode">
+          <div
+            className="px-mode-group"
+            role="group"
+            aria-label={copy.themeUi.crystalMatrix.physicsGroupLabel}
+          >
             {PHYSICS_MODES.map((item, idx) => (
               <button
                 key={item}
@@ -397,16 +453,19 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
             <button
               type="button"
               className="px-mode-btn px-mode-btn--fx"
+              aria-label={copy.themeUi.crystalMatrix.fxToggleLabel}
               aria-pressed={motionEnabled}
               onClick={() => setMotionEnabled((prev) => !prev)}
             >
-              {motionEnabled ? 'FX ON' : 'FX OFF'}
+              {motionEnabled
+                ? copy.themeUi.crystalMatrix.fxOnShort
+                : copy.themeUi.crystalMatrix.fxOffShort}
             </button>
           </div>
         </header>
 
         {/* Right-edge 6-Page Pixel-Block Pager Rail */}
-        <nav className="px-pager-rail" aria-label="Page navigation">
+        <nav className="px-pager-rail" aria-label={copy.themeUi.crystalMatrix.pagerNavLabel}>
           {copy.pages.map((page, idx) => (
             <button
               key={page.index}
@@ -432,6 +491,7 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
             className="px-screen px-screen--hero"
             aria-label={copy.pages[0].label}
             aria-hidden={activePage !== 0}
+            inert={activePage !== 0}
           >
             <div className="px-hero-monograph">
               {/* Left full-height vertical Swiss-cybernetic editorial spine */}
@@ -479,6 +539,14 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
                 onMouseLeave={() => {
                   if (activePage === 0) setActiveMode('monolith');
                 }}
+                onBlur={(e) => {
+                  if (
+                    activePage === 0 &&
+                    !e.currentTarget.contains(e.relatedTarget as Node | null)
+                  ) {
+                    setActiveMode('monolith');
+                  }
+                }}
               >
                 {copy.pages.slice(1).map((page, offset) => {
                   const targetPage = offset + 1;
@@ -518,7 +586,9 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
                 </div>
 
                 <div className="px-horizon-meta-cell">
-                  <span className="px-horizon-label">ACTIVE FORM</span>
+                  <span className="px-horizon-label">
+                    {copy.themeUi.crystalMatrix.activeFormLabel}
+                  </span>
                   <strong className="px-horizon-value">{modeLabels[activeMode]}</strong>
                 </div>
 
@@ -544,6 +614,7 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
             className="px-screen px-screen--mosaic"
             aria-label={copy.pages[1].label}
             aria-hidden={activePage !== 1}
+            inert={activePage !== 1}
           >
             <div className="px-screen-inner">
               <div className="px-mosaic-grid">
@@ -633,6 +704,7 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
             className="px-screen px-screen--stack"
             aria-label={copy.pages[2].label}
             aria-hidden={activePage !== 2}
+            inert={activePage !== 2}
           >
             <div className="px-screen-inner">
               <div className="px-orbit-stage">
@@ -694,6 +766,7 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
             className="px-screen px-screen--optics"
             aria-label={copy.pages[3].label}
             aria-hidden={activePage !== 3}
+            inert={activePage !== 3}
           >
             <div className="px-screen-inner">
               <div className="px-staircase-layout">
@@ -755,6 +828,7 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
             className="px-screen px-screen--signals"
             aria-label={copy.pages[4].label}
             aria-hidden={activePage !== 4}
+            inert={activePage !== 4}
           >
             <div className="px-screen-inner">
               <div className="px-vortex-split">
@@ -822,6 +896,7 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
             className="px-screen px-screen--outro"
             aria-label={copy.pages[5].label}
             aria-hidden={activePage !== 5}
+            inert={activePage !== 5}
           >
             <div className="px-screen-inner">
               <div className="px-outro-wrap">

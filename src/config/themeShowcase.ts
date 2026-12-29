@@ -93,6 +93,13 @@ export interface ThemeShowcaseBundle {
       modeZeroG: string;
       clickHint: string;
       voxelCountLabel: string;
+      physicsGroupLabel: string;
+      pagerNavLabel: string;
+      activeFormLabel: string;
+      fxToggleLabel: string;
+      fxOnShort: string;
+      fxOffShort: string;
+      fallbackNotice: string;
     };
   };
 }
@@ -260,6 +267,13 @@ const showcaseByLocale: Record<Locale, ThemeShowcaseBundle> = {
         modeZeroG: 'ZERO-G',
         clickHint: 'CLICK 3D MONOLITH OR SCROLL TO MORPH',
         voxelCountLabel: 'VOXELS',
+        physicsGroupLabel: '3D voxel physics mode',
+        pagerNavLabel: 'Page navigation',
+        activeFormLabel: 'ACTIVE FORM',
+        fxToggleLabel: 'Toggle 3D motion effects',
+        fxOnShort: 'FX ON',
+        fxOffShort: 'FX OFF',
+        fallbackNotice: 'CSS 3D VOXEL FALLBACK',
       },
     },
   },
@@ -269,8 +283,8 @@ const showcaseByLocale: Record<Locale, ThemeShowcaseBundle> = {
       { index: '02', label: '简介' },
       { index: '03', label: '架构' },
       { index: '04', label: '光学' },
-      { index: '05', label: '导览' },
-      { index: '06', label: '信号' },
+      { index: '05', label: '信号' },
+      { index: '06', label: '传送门' },
     ],
     hero: {
       eyebrow: 'LX // 个人技术博客',
@@ -425,6 +439,13 @@ const showcaseByLocale: Record<Locale, ThemeShowcaseBundle> = {
         modeZeroG: '爆散',
         clickHint: '点击 3D 体素碑或滚轮翻页切换形态',
         voxelCountLabel: '体素数',
+        physicsGroupLabel: '3D 体素物理形态',
+        pagerNavLabel: '页面章节导航',
+        activeFormLabel: '当前形态',
+        fxToggleLabel: '切换 3D 与动效开关',
+        fxOnShort: '动效开',
+        fxOffShort: '动效关',
+        fallbackNotice: 'CSS 3D 体素降级视图',
       },
     },
   },

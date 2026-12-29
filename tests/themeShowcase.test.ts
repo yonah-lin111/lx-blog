@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { languageNames, localePath, locales } from '../src/config/i18n';
+import { getCopy, languageNames, localePath, locales } from '../src/config/i18n';
 import { getThemeShowcase } from '../src/config/themeShowcase';
 
 describe('i18n helpers and Crystal Matrix homepage parity', () => {
@@ -13,9 +13,14 @@ describe('i18n helpers and Crystal Matrix homepage parity', () => {
     expect(localePath('en', '/zh/')).toBe('/');
   });
 
-  it('defines language display names for every locale', () => {
+  it('defines language display names and site copy for every locale', () => {
     for (const locale of locales) {
       expect(languageNames[locale]).toBeTruthy();
+      const copy = getCopy(locale);
+      expect(copy.siteName.trim().length).toBeGreaterThan(0);
+      expect(copy.description.trim().length).toBeGreaterThan(0);
+      expect(copy.languageLabel.trim().length).toBeGreaterThan(0);
+      expect(copy.brandLabel.trim().length).toBeGreaterThan(0);
     }
   });
 
@@ -50,17 +55,13 @@ describe('i18n helpers and Crystal Matrix homepage parity', () => {
       expect(item.summary.trim().length).toBeGreaterThan(0);
     }
 
-    expect(en.themeUi.crystalMatrix.modeMonolith).toBeTruthy();
-    expect(en.themeUi.crystalMatrix.modeHelix).toBeTruthy();
-    expect(en.themeUi.crystalMatrix.modeOrbit).toBeTruthy();
-    expect(en.themeUi.crystalMatrix.modeWave).toBeTruthy();
-    expect(en.themeUi.crystalMatrix.modeVortex).toBeTruthy();
-    expect(en.themeUi.crystalMatrix.modeZeroG).toBeTruthy();
-    expect(zh.themeUi.crystalMatrix.modeMonolith).toBeTruthy();
-    expect(zh.themeUi.crystalMatrix.modeHelix).toBeTruthy();
-    expect(zh.themeUi.crystalMatrix.modeOrbit).toBeTruthy();
-    expect(zh.themeUi.crystalMatrix.modeWave).toBeTruthy();
-    expect(zh.themeUi.crystalMatrix.modeVortex).toBeTruthy();
-    expect(zh.themeUi.crystalMatrix.modeZeroG).toBeTruthy();
+    for (const bundle of [en, zh]) {
+      for (const page of bundle.pages) {
+        expect(page.label.trim().length).toBeGreaterThan(0);
+      }
+      for (const value of Object.values(bundle.themeUi.crystalMatrix)) {
+        expect(value.trim().length).toBeGreaterThan(0);
+      }
+    }
   });
 });

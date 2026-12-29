@@ -36,15 +36,15 @@ export function resolveSwipeDirection(
   return diff > 0 ? 1 : -1;
 }
 
-/** Clamps the next page index strictly within [0, totalPages - 1]. */
+/** Clamps the next page index strictly within [0, Math.max(0, totalPages - 1)]. */
 export function resolveNextPage(
   currentPage: number,
   direction: PageDirection,
   totalPages = PAGE_COUNT,
 ): number {
-  if (totalPages <= 1 || direction === 0) return Math.max(0, currentPage);
-  const next = currentPage + direction;
-  if (next < 0) return 0;
-  if (next >= totalPages) return totalPages - 1;
-  return next;
+  if (totalPages <= 1) return 0;
+  const maxIndex = totalPages - 1;
+  const clampedCurrent = Math.max(0, Math.min(maxIndex, currentPage));
+  if (direction === 0) return clampedCurrent;
+  return Math.max(0, Math.min(maxIndex, clampedCurrent + direction));
 }

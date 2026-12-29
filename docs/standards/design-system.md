@@ -61,15 +61,16 @@ kkkkkkkkkkk.....kkkk
 
 | 令牌 | 值 | 用途 |
 |---|---|---|
-| `--cm-bg` | `#07060f` | 暗夜极光舞台主背景 |
-| `--cm-bg-elevated` | `rgba(18, 16, 34, 0.62)` | 抬升态玻璃容器 |
+| `--cm-bg` | `#07060f` | 暗夜空间舞台主背景 |
+| `--cm-bg-elevated` | `rgba(14, 12, 28, 0.56)` | 抬升态纯透明晶体容器 |
 | `--cm-bg-glass` | `rgba(12, 10, 26, 0.44)` | 纯透明晶体面板（**禁止使用 `backdrop-filter: blur`**，保持背后 3D 体素与网格锐利透出） |
 | `--cm-bg-glass-strong` | `rgba(14, 12, 30, 0.72)` | 高对比透明浮层（语言切换器、右侧 3D 翻页方块、翻页按钮） |
 | `--cm-text` | `#f4f1fb` | 主正文与标题文字 |
-| `--cm-text-muted` | `#a9a3be` | 摘要、日期、次级元信息 |
-| `--cm-border` | `rgba(255, 255, 255, 0.12)` | 1px 玻璃边缘线 |
-| `--cm-border-strong` | `rgba(255, 255, 255, 0.22)` | 悬停/激活态玻璃亮边 |
-| `--cm-shadow` | `0 24px 64px rgba(2, 2, 10, 0.56)` | 空间浮层深阴影 |
+| `--cm-text-muted` | `#b4aec9` | 摘要、日期、次级元信息 |
+| `--cm-border` | `rgba(255, 255, 255, 0.16)` | 1px 晶体边缘线 |
+| `--cm-border-strong` | `rgba(255, 255, 255, 0.3)` | 悬停/激活态晶体亮边 |
+| `--cm-pink` / `--cm-pink-deep` / `--cm-cyan` / `--cm-sky` | 映射 `--lx-*` | 3D 晶体主题语义色别名 |
+| `--cm-shadow` | `0 24px 60px rgba(2, 2, 10, 0.58)` | 空间浮层深投影 |
 
 - 品牌粉蓝延续 `lx-tui` 256 色基因，网页中统一通过 `--lx-*` 与 `--cm-*` CSS 变量引用，禁止在组件中写死散落的色值。
 
@@ -85,24 +86,23 @@ kkkkkkkkkkk.....kkkk
 ## 布局与空间组件规范
 
 - **首页全视口 6 屏像素方块视差架构（无滚动条整屏切换）**：
-  - 首页锁定 `100dvh` 视口并隐藏原生滚动条（`scrollbar-width: none` / `::-webkit-scrollbar { display: none }`），提供 **6 个全屏视差章节（`01`–`06`）**，通过单次滚轮（720ms 惯性防抖）、键盘方向键/翻页键、触控上下滑或右侧 **像素方块进度条（`01`–`06`）** 直接切换整屏。
-  - 切屏由 `motion/react` 弹簧进度同步驱动四层 3D 视差：深空像素点阵 + 3D 透视地面网格（`rotateX(74deg)`）、左右两侧留白区正/负双向 6 面体 CSS 3D 自转透明像素立方体、持续悬浮于景深中并随 6 屏一一变形的 3D 玻璃体素碑（`MONOLITH` → `HELIX` → `ORBIT` → `WAVE` → `VORTEX` → `ZERO-G`）以及首屏 3D 空间晶体展示舱（前框 + 内缩背框 + 四角斜向透视连杆 + 3D 斜切厚壁）。
-- **顶部透明 HUD**：展示品牌标识、体素统计与 6 态物理模式直选按钮（点击同步联动对应视差页），搭配右上角双语切换胶囊 `.crystal-lang-switch`（纯透明 + 3D 挤出硬投影，零模糊）。
-- **端正 3D 挤出透明方块卡片（Upright 3D Solid Crystal Blocks）**：所有卡片保持端正平直（静止 `0°`，悬停仅微幅 ±5° 轻抬，拒绝歪斜失衡），采用纯透明 RGBA 晶体材质（**零 `backdrop-filter: blur`**）配合右侧 + 底部 45° 斜切 `14px` 发光晶体厚壁与错位透明背板，呈现锐利的实体 3D 方块立体感。
+  - 仅在挂载 `.px-viewport` 时锁定 `100dvh` 视口并隐藏原生滚动条（`html:has(.px-viewport)`，确保 `<noscript>` 与未来文章页正常纵向滚动），提供 **6 个全屏视差章节（`01`–`06`）**，通过单次滚轮（720ms 防抖 + `deltaMode` 行/页折算）、键盘方向键/翻页键、触控上下滑或右侧 **像素方块进度条（`01`–`06`）** 直接切换整屏。
+  - 首屏采用**先锋空间刊物封面**（左侧通高垂直脊线 + 右侧悬停实时变形 3D 章节列 + 底部贯通地平线栏），第 2–6 屏依次采用非对称拼贴、四角星环卫星、上升式 3D 对角阶梯、左侧巨型编号+棱镜扇与中央传送门 6 套差异化布局与入场动效。
+- **顶部透明 HUD**：展示品牌标识、212 体素统计、6 态物理模式直选按钮与显式 **`FX ON / FX OFF`（动效开/关）** 开关，搭配右上角双语切换胶囊 `.crystal-lang-switch`。
+- **端正 3D 挤出透明方块卡片（Upright 3D Solid Crystal Blocks）**：所有卡片保持端正平直（静止 `0°`，悬停仅微幅 ±3° 轻抬，拒绝歪斜失衡），采用纯透明 RGBA 晶体材质（**零 `backdrop-filter: blur`**）配合右侧 + 底部 45° 斜切 `14px`（悬停延展至 `20px`）发光晶体厚壁、左上角 45° 内部透明棱线、错位透明背板与斜向晶体扫光。
 - **文章阅读页与评论区**：文章页延续同一套暗色磨砂玻璃容器与粉青标签，采用常规纵向阅读滚动与 `72ch` 舒适行宽；Giscus 评论区位于文末，顶部以 `1px dashed var(--cm-border)` 分隔，使用 `client:only="react"` 挂载。
 
 ## 交互、性能与无障碍守卫
 
 - **焦点环**：所有可交互元素必须保留高对比焦点样式 `2px solid var(--lx-pink-deep)`（`outline-offset: 2px`）。
-- **减弱动效（`prefers-reduced-motion: reduce`）**：
-  - 所有 React 交互岛必须包裹 `<MotionConfig reducedMotion="user">`；
-  - 3D WebGL 画布在减弱动效模式下仅渲染一帧静态画面，禁止持续 `requestAnimationFrame` 循环。
+- **减弱动效与跨平台兼容（`FX ON / FX OFF`）**：
+  - 为规避 Windows 关闭桌面“显示动画效果”或远程桌面模式时系统级 `prefers-reduced-motion` 静默冻结 3D 体验，首页默认开启完整 3D 与动效，并在顶部 HUD 提供显式 **`FX ON / FX OFF`** 按钮；
+  - 切换为 `FX OFF` 后，`<MotionConfig reducedMotion="always">`、3D WebGL 画布立即切为确定性单帧静态渲染并停止 `requestAnimationFrame`、`[data-motion='reduced']` 停用所有 CSS 关键帧与扫光动画。
 - **WebGL 性能与资源清理硬约束**：
-  - `renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))`；
-  - 使用 `ResizeObserver` 同步画布尺寸与相机纵横比；
-  - 监听 `visibilitychange`，页面切入后台时暂停动画循环；
-  - WebGL 初始化失败时必须优雅降级为纯 CSS 3D 体素网格（与 `<noscript>` 语义内容）；
-  - 组件卸载必须严格调用 `geometry.dispose()`、`material.dispose()`、`mesh.dispose()`、`renderer.dispose()`，防止 GPU 内存泄漏。
+  - `renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))`；采用单通道清漆玻璃材质（规避 Windows ANGLE 多通道 `transmission` 兼容问题）并提供降级重试；
+  - 使用 `ResizeObserver` 按垂直 FOV 与 `aspect` 精确反算相机距离（保障 390px 移动端字标不被横向裁切）；
+  - 监听 `visibilitychange`（后台暂停）与 `webglcontextlost`/`webglcontextrestored`（丢失自动降级 6 形态 CSS 3D 体素网格，恢复自动重绘）；
+  - 组件卸载严格调用 `geometry/material/mesh/renderer.dispose()` 与 `renderer.forceContextLoss()`。
 
 ## 禁止事项
 

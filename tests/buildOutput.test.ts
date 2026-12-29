@@ -25,11 +25,15 @@ describe('Astro static build output verification (Crystal Matrix)', () => {
     expect(enHome).toContain('class="crystal-lang-switch"');
     expect(enHome).toContain('href="/zh/"');
     expect(enHome).toContain('CrystalMatrixIsland');
+    expect(enHome).toContain('<noscript>');
+    expect(enHome).toContain('Pixel clarity meets refractive 3D glass.');
 
     expect(zhHome).toContain('<html lang="zh-CN" data-theme="crystal-matrix">');
     expect(zhHome).toContain('class="crystal-lang-switch"');
     expect(zhHome).toContain('href="/"');
     expect(zhHome).toContain('CrystalMatrixIsland');
+    expect(zhHome).toContain('<noscript>');
+    expect(zhHome).toContain('像素秩序与 3D 折射玻璃的交汇。');
   });
 
   it('emits Three.js InstancedMesh bundle for the Crystal Matrix interactive island', () => {
@@ -43,12 +47,17 @@ describe('Astro static build output verification (Crystal Matrix)', () => {
     expect(hasThreeVoxelBundle).toBe(true);
   });
 
-  it('uses pure transparency without backdrop-filter blur in Crystal Matrix CSS', () => {
-    const css = readFileSync(
-      resolve(process.cwd(), 'src/styles/crystal-matrix.css'),
-      'utf-8',
-    );
-    expect(css).not.toMatch(/backdrop-filter\s*:/i);
-    expect(css).toContain('transform-style: preserve-3d');
+  it('uses pure transparency without backdrop-filter blur in compiled dist CSS', () => {
+    const astroDir = join(DIST_DIR, '_astro');
+    const cssFiles = readdirSync(astroDir).filter((f) => f.endsWith('.css'));
+    expect(cssFiles.length).toBeGreaterThan(0);
+
+    let hasPreserve3d = false;
+    for (const file of cssFiles) {
+      const css = readFileSync(join(astroDir, file), 'utf-8');
+      expect(css, `unexpected backdrop-filter in ${file}`).not.toMatch(/backdrop-filter\s*:/i);
+      if (css.includes('preserve-3d')) hasPreserve3d = true;
+    }
+    expect(hasPreserve3d).toBe(true);
   });
 });
