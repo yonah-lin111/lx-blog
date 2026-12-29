@@ -5,7 +5,7 @@
 html {
   background: var(--lx-paper);
   color: var(--lx-ink);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 16px;
   line-height: 1.75;
 }
@@ -83,6 +83,18 @@ a:hover {
   margin: 0;
   font-size: 2rem;
   line-height: 1.2;
+}
+
+code,
+pre,
+kbd,
+samp,
+.eyebrow,
+.panel-label,
+.panel-date,
+.tag-list li,
+.site-footer {
+  font-family: var(--font-mono);
 }
 
 .eyebrow,
