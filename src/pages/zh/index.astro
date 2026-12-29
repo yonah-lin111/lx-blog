@@ -1,5 +1,26 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import CrystalMatrixIsland from '../../components/crystal-matrix/CrystalMatrixIsland';
+import { getThemeShowcase } from '../../config/themeShowcase';
+
+const locale = 'zh' as const;
+const showcase = getThemeShowcase(locale);
 ---
 
-<BaseLayout locale="zh" />
+<BaseLayout locale={locale} currentPath="/zh/">
+  <CrystalMatrixIsland client:only="react" copy={showcase} />
+  <noscript>
+    <main class="crystal-noscript">
+      <p>{showcase.hero.eyebrow}</p>
+      <h1>{showcase.hero.headline}</h1>
+      <p>{showcase.hero.subline}</p>
+      <ul>
+        {showcase.highlights.items.map((item) => (
+          <li>
+            <strong>{item.code}</strong> — {item.title}
+          </li>
+        ))}
+      </ul>
+    </main>
+  </noscript>
+</BaseLayout>
