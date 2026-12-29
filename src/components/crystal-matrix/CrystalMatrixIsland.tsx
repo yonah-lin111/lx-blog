@@ -102,8 +102,9 @@ function PixelBlockTile({ accent = 'cyan', className = '', children }: PixelBloc
       <span className="px-slab-side-bottom" aria-hidden="true" />
       <span className="px-slab-strut-tl" aria-hidden="true" />
 
-      {/* Specular glare & crisp 3D corner pixel studs */}
+      {/* Specular glare, diagonal optical sheen sweep, & crisp 3D corner pixel studs */}
       <span className="px-tile-glare" aria-hidden="true" />
+      <span className="px-tile-sheen" aria-hidden="true" />
       <span className="px-stud px-stud--tl" aria-hidden="true" />
       <span className="px-stud px-stud--tr" aria-hidden="true" />
       <span className="px-stud px-stud--bl" aria-hidden="true" />
@@ -177,30 +178,30 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
   const floorParallaxY = useTransform(smoothPage, [0, 5], ['0vh', '22vh']);
   const clusterFastY = useTransform(smoothPage, [0, 5], ['0vh', '-56vh']);
   const clusterNegY = useTransform(smoothPage, [0, 5], ['-10vh', '38vh']);
-  // Keep 3D LX logo crisp and centered on Screen 03 (Orbit window) and Screen 01 (Monolith)
+  // Full-viewport 3D LX logo: gentle depth parallax without ever clipping top/bottom edges
   const stageParallaxY = useTransform(smoothPage, [0, 1, 2, 3, 4, 5], [
     '0vh',
-    '-10vh',
-    '4vh',
-    '-8vh',
-    '-6vh',
-    '-12vh',
+    '-2vh',
+    '0vh',
+    '-2vh',
+    '-1vh',
+    '-2vh',
   ]);
   const stageScale = useTransform(smoothPage, [0, 1, 2, 3, 4, 5], [
     1,
-    0.88,
-    0.96,
-    0.9,
-    0.88,
     0.92,
+    0.98,
+    0.94,
+    0.92,
+    0.95,
   ]);
   const stageOpacity = useTransform(smoothPage, [0, 1, 2, 3, 4, 5], [
     1,
-    0.46,
-    0.76,
     0.5,
-    0.48,
-    0.58,
+    0.78,
+    0.54,
+    0.52,
+    0.62,
   ]);
   const deckY = useTransform(smoothPage, (v) => `${-v * 100}dvh`);
 
@@ -425,72 +426,79 @@ export default function CrystalMatrixIsland({ copy }: CrystalMatrixIslandProps) 
         {/* Stratum 3: Full-Viewport 6-Screen Snap Deck (6 Distinct Architectural Layouts & Animations) */}
         <motion.main className="px-deck" style={{ y: deckY }}>
           {/* ===============================================================
-              SCREEN 01 (MONOLITH): 3D CRYSTAL CHAMBER HERO
+              SCREEN 01 (MONOLITH): OPEN-CANVAS SPATIAL HERO (NO OUTER BOX)
               =============================================================== */}
           <section
             className="px-screen px-screen--hero"
             aria-label={copy.pages[0].label}
             aria-hidden={activePage !== 0}
           >
-            <div className="px-hero-frame">
-              <span className="px-chamber-back" aria-hidden="true" />
-              <span className="px-chamber-bevel-right" aria-hidden="true" />
-              <span className="px-chamber-bevel-bottom" aria-hidden="true" />
-              <span className="px-chamber-strut px-chamber-strut--tl" aria-hidden="true" />
-              <span className="px-chamber-strut px-chamber-strut--tr" aria-hidden="true" />
-              <span className="px-chamber-strut px-chamber-strut--bl" aria-hidden="true" />
-              <span className="px-chamber-strut px-chamber-strut--br" aria-hidden="true" />
-              <span className="px-bracket px-bracket--tl" aria-hidden="true" />
-              <span className="px-bracket px-bracket--tr" aria-hidden="true" />
-              <span className="px-bracket px-bracket--bl" aria-hidden="true" />
-              <span className="px-bracket px-bracket--br" aria-hidden="true" />
+            <div className="px-hero-open">
+              <motion.div
+                className="px-hero-copy-wrap"
+                initial={false}
+                animate={
+                  activePage === 0
+                    ? { opacity: 1, y: 0, scale: 1 }
+                    : { opacity: 0.12, y: 40, scale: 0.94 }
+                }
+                transition={{ type: 'spring', stiffness: 150, damping: 22 }}
+              >
+                <PixelBlockTile accent="pink" className="px-hero-copy-block">
+                  <p className="px-eyebrow">{copy.hero.eyebrow}</p>
+                  <h1 className="px-headline">{copy.hero.headline}</h1>
+                  <p className="px-subline">{copy.hero.subline}</p>
+                </PixelBlockTile>
+              </motion.div>
 
-              <div className="px-hero-bottom">
-                <motion.div
-                  className="px-hero-copy-wrap"
-                  initial={false}
-                  animate={
-                    activePage === 0
-                      ? { opacity: 1, y: 0, scale: 1 }
-                      : { opacity: 0.12, y: 40, scale: 0.94 }
-                  }
-                  transition={{ type: 'spring', stiffness: 150, damping: 22 }}
+              <motion.div
+                className="px-hero-center-cue"
+                initial={false}
+                animate={
+                  activePage === 0
+                    ? { opacity: 1, y: 0 }
+                    : { opacity: 0, y: 24 }
+                }
+                transition={{ type: 'spring', stiffness: 160, damping: 22, delay: 0.05 }}
+              >
+                <button
+                  type="button"
+                  className="px-scroll-cue"
+                  onClick={() => goToPage(1)}
                 >
-                  <PixelBlockTile accent="pink" className="px-hero-copy-block">
-                    <p className="px-eyebrow">{copy.hero.eyebrow}</p>
-                    <h1 className="px-headline">{copy.hero.headline}</h1>
-                    <p className="px-subline">{copy.hero.subline}</p>
-                  </PixelBlockTile>
-                </motion.div>
+                  <span className="px-scroll-blocks" aria-hidden="true">
+                    <span />
+                    <span />
+                    <span />
+                  </span>
+                  <span>{copy.hero.scrollCue}</span>
+                  <span className="px-scroll-arrow" aria-hidden="true">
+                    ↓
+                  </span>
+                </button>
+              </motion.div>
 
-                <motion.div
-                  className="px-hero-actions"
-                  initial={false}
-                  animate={
-                    activePage === 0
-                      ? { opacity: 1, x: 0 }
-                      : { opacity: 0.1, x: 40 }
-                  }
-                  transition={{ type: 'spring', stiffness: 150, damping: 22, delay: 0.06 }}
-                >
+              <motion.div
+                className="px-hero-telemetry-wrap"
+                initial={false}
+                animate={
+                  activePage === 0
+                    ? { opacity: 1, x: 0 }
+                    : { opacity: 0.1, x: 40 }
+                }
+                transition={{ type: 'spring', stiffness: 150, damping: 22, delay: 0.08 }}
+              >
+                <PixelBlockTile accent="cyan" className="px-hero-telemetry-card">
+                  <div className="px-signal-top">
+                    <span className="px-signal-code">01 / 06</span>
+                    <span className="px-signal-tag">{modeLabels[activeMode]}</span>
+                  </div>
+                  <p className="px-hero-voxel-stat">
+                    <strong>{voxelCount}</strong> {copy.themeUi.crystalMatrix.voxelCountLabel}
+                  </p>
                   <p className="px-stage-hint">{copy.themeUi.crystalMatrix.clickHint}</p>
-                  <button
-                    type="button"
-                    className="px-scroll-cue"
-                    onClick={() => goToPage(1)}
-                  >
-                    <span className="px-scroll-blocks" aria-hidden="true">
-                      <span />
-                      <span />
-                      <span />
-                    </span>
-                    <span>{copy.hero.scrollCue}</span>
-                    <span className="px-scroll-arrow" aria-hidden="true">
-                      ↓
-                    </span>
-                  </button>
-                </motion.div>
-              </div>
+                </PixelBlockTile>
+              </motion.div>
             </div>
           </section>
 

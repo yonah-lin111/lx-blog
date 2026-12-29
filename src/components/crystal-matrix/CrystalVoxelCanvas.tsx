@@ -121,13 +121,13 @@ export default function CrystalVoxelCanvas({
       const safeH = Math.max(height, 1);
       const aspect = safeW / safeH;
       camera.aspect = aspect;
-      camera.position.z = aspect < 1.25 ? Math.min(34, 22 / Math.max(aspect / 1.25, 0.65)) : 22;
+      camera.position.z = aspect < 1.3 ? Math.min(38, 25.5 / Math.max(aspect / 1.3, 0.65)) : 25.5;
       camera.updateProjectionMatrix();
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.setSize(safeW, safeH);
     };
 
-    camera.position.set(0, 0.2, 22);
+    camera.position.set(0, 0.4, 25.5);
     syncCameraAndViewport(initialWidth, initialHeight);
 
     const ambient = new THREE.AmbientLight('#b8c6ff', 0.9);
@@ -302,8 +302,8 @@ export default function CrystalVoxelCanvas({
       const activeMode = modeRef.current;
 
       camera.position.x += (pointer.x * 2.4 - camera.position.x) * 0.06;
-      camera.position.y += (pointer.y * 1.6 - camera.position.y) * 0.06;
-      camera.lookAt(0, 0, 0);
+      camera.position.y += (pointer.y * 1.6 - 0.6 - camera.position.y) * 0.06;
+      camera.lookAt(0, -0.6, 0);
 
       for (let i = 0; i < bodies.length; i += 1) {
         const b = bodies[i];
